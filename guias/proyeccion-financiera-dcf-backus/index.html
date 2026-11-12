@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="author" content="Hugo Gutierrez" />
+<meta name="description" content="Guía práctica de proyección financiera y valoración DCF con el modelo de Backus." />
+<title>Proyección financiera y valoración DCF — Hugo Gutierrez</title>
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+<link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+<link rel="canonical" href="https://hgfincorp.com/guias/proyeccion-financiera-dcf-backus/" />
+<meta property="og:title" content="Proyección financiera y valoración DCF con Backus — Hugo Gutierrez" />
+<meta property="og:description" content="Guía interactiva: EGP hasta EBIT, CTO con días CCE, CAPEX, depreciación, FCFF, WACC y precio por acción." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://hgfincorp.com/guias/proyeccion-financiera-dcf-backus/" />
+<meta property="og:image" content="https://hgfincorp.com/img/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+<style>
+  :root {
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --bg: #FFFFFF;
+    --bg-alt: #F7F8FA;
+    --bg-deep: #F1F3F5;
+    --ink: #0A0D12;
+    --ink-2: #3D4351;
+    --ink-3: #7C8597;
+    --rule: rgba(10,13,18,0.10);
+    --rule-2: rgba(10,13,18,0.20);
+    --accent: #1F6B5E;
+    --accent-deep: #11463D;
+    --accent-tint: rgba(31,107,94,0.07);
+    --accent-tint-2: rgba(31,107,94,0.18);
+    --warning: #A65322;
+    --warning-tint: rgba(166,83,34,0.08);
+    --success: #26734D;
+    --success-tint: rgba(38,115,77,.08);
+    --accent-light: #A8D9CE;
+    --accent-glow: rgba(31,107,94,.34);
+    --dark-chrome: rgba(255,255,255,.58);
+    --dark-body: rgba(255,255,255,.74);
+    --dark-body-2: rgba(255,255,255,.78);
+    --dark-rule: rgba(255,255,255,.16);
+    --dark-surface: rgba(255,255,255,.04);
+    --light-surface: rgba(255,255,255,.68);
+    --cover-grid-line: rgba(10,13,18,.025);
+    --section-number: rgba(255,255,255,.18);
+  }
+  html, body { margin: 0; width: 100%; height: 100%; background: var(--ink); }
+  body { font-family: var(--font-sans); }
+  deck-stage { background: var(--ink); }
+  deck-stage:not(:defined) { visibility: hidden; }
+  * { box-sizing: border-box; }
+  section.slide {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 1920px;
+    height: 1080px;
+    padding: 116px 96px 104px;
+    overflow: hidden;
+    color: var(--ink);
+    background: var(--bg);
+    font-family: var(--font-sans);
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  section.slide.alt { background: var(--bg-alt); }
+  section.slide.deep { background: var(--bg-deep); }
+  section.slide.dark { background: var(--ink); color: var(--bg); }
+  em { color: var(--accent); font-style: italic; font-weight: 500; }
+  .dark em { color: var(--accent-light); }
+  .chrome-top, .chrome-bot {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 2;
+    color: var(--ink-3);
+    font: 16px var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+  .chrome-top { top: 42px; }
+  .chrome-bot { bottom: 38px; }
+  .dark .chrome-top, .dark .chrome-bot { color: var(--dark-chrome); }
+  .brand { display: inline-flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--bg);
+    font: 700 13px var(--font-sans);
+    letter-spacing: 0;
+  }
+  .dark .brand-mark { background: var(--bg); color: var(--ink); }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    color: var(--accent);
+    font: 16px var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; opacity: .55; }
+  .dark .eyebrow { color: var(--accent-light); }
+  h1.slide-title {
+    max-width: 30ch;
+    margin: 0;
+    color: var(--ink);
+    font-size: 62px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.07;
+    text-wrap: balance;
+  }
+  .dark h1.slide-title { color: var(--bg); }
+  .title-rule { width: 64px; height: 2px; margin: 24px 0 32px; background: var(--accent); }
+  .dark .title-rule { background: var(--accent-light); }
+  .lede { max-width: 64ch; margin: -8px 0 28px; color: var(--ink-2); font-size: 30px; line-height: 1.45; }
+  .dark .lede { color: var(--dark-body); }
+  .content { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 24px; }
+  .grid2, .grid3, .grid4 { display: grid; gap: 24px; align-content: start; }
+  .grid2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .grid3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .grid4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .card {
+    padding: 26px 30px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--bg);
+  }
+  .alt .card, .deep .card { background: var(--light-surface); }
+  .dark .card { border-color: var(--dark-rule); background: var(--dark-surface); }
+  .card .label, .label {
+    margin-bottom: 12px;
+    color: var(--accent);
+    font: 16px var(--font-mono);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  .dark .card .label, .dark .label { color: var(--accent-light); }
+  .card h2, .card h3 { margin: 0 0 12px; color: var(--ink); font-size: 34px; line-height: 1.15; letter-spacing: -.02em; }
+  .dark .card h2, .dark .card h3 { color: var(--bg); }
+  .card p, .card li { margin: 0; color: var(--ink-2); font-size: 25px; line-height: 1.42; }
+  .dark .card p, .dark .card li { color: var(--dark-body-2); }
+  .card ul { display: grid; gap: 10px; margin: 12px 0 0; padding-left: 26px; }
+  .card li::marker { color: var(--accent); }
+  .callout {
+    padding: 22px 28px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    background: var(--accent-tint);
+    color: var(--ink);
+    font-size: 25px;
+    line-height: 1.42;
+  }
+  .callout.warn { border-color: var(--warning); background: var(--warning-tint); }
+  .callout.good { border-color: var(--success); background: var(--success-tint); }
+  .formula {
+    padding: 28px 36px;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--bg-alt);
+    color: var(--ink);
+    font: 32px/1.45 var(--font-mono);
+    text-align: center;
+  }
+  .formula.large { font-size: 39px; }
+  .formula .accent { color: var(--accent); font-weight: 600; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .metric { color: var(--accent); font: 600 44px var(--font-mono); letter-spacing: -.04em; }
+  .metric-caption { margin-top: 10px; color: var(--ink-2); font-size: 24px; }
+  .table-wrap { overflow: hidden; border: 1px solid var(--rule); border-radius: 14px; background: var(--bg); }
+  table { width: 100%; border-collapse: collapse; }
+  th { padding: 16px 20px; border-bottom: 1px solid var(--rule-2); color: var(--ink-3); font: 16px var(--font-mono); letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+  td { padding: 16px 20px; border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 24px; line-height: 1.32; vertical-align: top; }
+  td:first-child { color: var(--ink); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  .table-note { margin-top: 12px; color: var(--ink-3); font-size: 24px; }
+  .flow { display: grid; grid-template-columns: repeat(6,1fr); gap: 14px; align-items: stretch; }
+  .flow-item { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 170px; padding: 22px; border: 1px solid var(--rule); border-radius: 14px; background: var(--bg); }
+  .flow-item:not(:last-child)::after { content: "→"; position: absolute; right: -20px; top: 50%; z-index: 1; color: var(--accent); font: 28px var(--font-mono); transform: translateY(-50%); }
+  .flow-item .n { margin-bottom: 10px; color: var(--accent); font: 18px var(--font-mono); }
+  .flow-item strong { color: var(--ink); font-size: 24px; line-height: 1.25; }
+  .flow-item span:last-child { margin-top: 8px; color: var(--ink-2); font-size: 24px; line-height: 1.32; }
+  .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px 28px; }
+  .step { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .step .n { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: var(--accent); color: var(--bg); font: 20px var(--font-mono); }
+  .step h3 { margin: 0 0 6px; color: var(--ink); font-size: 26px; }
+  .step p { margin: 0; color: var(--ink-2); font-size: 24px; line-height: 1.36; }
+  .route-list { display: grid; }
+  .route-row { display: grid; grid-template-columns: 68px minmax(0,1fr) 220px; gap: 26px; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--rule); }
+  .route-row:last-child { border-bottom: 0; }
+  .route-row .n { color: var(--accent); font: 600 30px var(--font-mono); text-align: right; }
+  .route-row h3 { margin: 0 0 4px; color: var(--ink); font-size: 32px; line-height: 1.1; letter-spacing: -.015em; }
+  .route-row p { margin: 0; color: var(--ink-2); font-size: 24px; line-height: 1.32; }
+  .route-row .out { justify-self: end; padding: 8px 14px; border: 1px solid var(--accent-tint-2); border-radius: 999px; background: var(--accent-tint); color: var(--accent); font: 24px var(--font-mono); white-space: nowrap; }
+  .cover { justify-content: space-between; background: var(--bg); }
+  .cover::before { content: ""; position: absolute; inset: 0; z-index: 0; background-image: linear-gradient(var(--cover-grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--cover-grid-line) 1px,transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(60% 70% at 30% 60%,var(--ink) 30%,transparent 80%); pointer-events: none; }
+  .cover-head, .cover-main, .cover-foot { position: relative; z-index: 1; }
+  .cover-head { display: flex; justify-content: space-between; align-items: center; color: var(--ink-3); font: 18px var(--font-mono); }
+  .cover-author { display: inline-flex; align-items: center; gap: 14px; color: var(--ink); font: 600 25px var(--font-sans); }
+  .cover-author .brand-mark { width: 42px; height: 42px; border-radius: 9px; font-size: 17px; }
+  .cover-main { max-width: 1500px; }
+  .cover-kicker { display: inline-block; margin-bottom: 28px; padding: 10px 20px; border: 1px solid var(--accent-tint-2); border-radius: 999px; background: var(--accent-tint); color: var(--accent); font: 20px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .cover h1 { max-width: 18ch; margin: 0; color: var(--ink); font-size: 78px; font-weight: 600; letter-spacing: -.04em; line-height: 1.03; }
+  .cover-sub { max-width: 48ch; margin-top: 26px; color: var(--ink-2); font-size: 34px; line-height: 1.38; }
+  .cover-foot { display: grid; grid-template-columns: repeat(3,1fr); border-top: 1px solid var(--rule); padding-top: 22px; }
+  .cover-foot .item { padding-right: 24px; border-right: 1px solid var(--rule); }
+  .cover-foot .item:last-child { border: 0; padding-left: 24px; }
+  .cover-foot .item:nth-child(2) { padding-left: 24px; }
+  .cover-foot .k { margin-bottom: 6px; color: var(--ink-3); font: 15px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .cover-foot .v { color: var(--ink); font-size: 24px; font-weight: 500; }
+  section.slide.section-page { justify-content: center; background: var(--ink); color: var(--bg); }
+  .section-page::after { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(55% 75% at 82% 48%,var(--accent-glow),transparent 66%); pointer-events: none; }
+  .section-page > :not(.chrome-top):not(.chrome-bot) { position: relative; z-index: 1; }
+  .section-page .chrome-top, .section-page .chrome-bot { color: var(--dark-chrome); }
+  .section-page .brand-mark { background: var(--bg); color: var(--ink); }
+  .section-no { margin-bottom: 22px; color: var(--section-number); font: 160px/1 var(--font-mono); letter-spacing: -.07em; }
+  .section-kicker { margin-bottom: 20px; color: var(--accent-light); font: 17px var(--font-mono); letter-spacing: .15em; text-transform: uppercase; }
+  .section-page h1 { max-width: 18ch; margin: 0; color: var(--bg); font-size: 76px; line-height: 1.03; letter-spacing: -.04em; }
+  .section-page p { max-width: 54ch; margin: 26px 0 0; color: var(--dark-body); font-size: 30px; line-height: 1.4; }
+  .cover.no-chrome .chrome-top, .cover.no-chrome .chrome-bot { display: none; }
+  .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+  <section class="slide cover no-chrome" data-label="01 Portada">
+    <div class="cover-head">
+      <div class="cover-author"><span class="brand-mark">HG</span> Hugo Gutierrez</div>
+      <div>FINANZAS · GUÍA DE REFERENCIA</div>
+    </div>
+    <div class="cover-main">
+      <div class="cover-kicker">Modelamiento financiero · Caso Backus</div>
+      <h1>Proyección financiera y valoración DCF: una guía práctica con <em>Backus</em></h1>
+      <p class="cover-sub">Proyectar el EGP hasta la utilidad operativa, el CTO con días CCE, el CAPEX y la depreciación; calcular el WACC y descontar los flujos contra el precio.</p>
+    </div>
+    <div class="cover-foot">
+      <div class="item"><div class="k">Autor</div><div class="v">Hugo Gutierrez</div></div>
+      <div class="item"><div class="k">Enfoque</div><div class="v">Guía práctica de consulta</div></div>
+      <div class="item"><div class="k">Caso ilustrativo</div><div class="v">Modelo financiero de Backus</div></div>
+    </div>
+  </section>
+
+  <section class="slide" data-label="02 Ruta de cinco pasos">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>RUTA DE LA SESIÓN</span></div>
+    <div class="eyebrow">Lo primero que veremos</div>
+    <h1 class="slide-title">Proyectar y valorar en <em>cinco pasos</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="route-list">
+        <div class="route-row"><span class="n">01</span><div><h3>Proyectar el EGP hasta la utilidad operativa</h3><p>Ventas, costo de ventas y gastos operativos hasta llegar al EBIT.</p></div><span class="out">EBIT</span></div>
+        <div class="route-row"><span class="n">02</span><div><h3>Proyectar el CTO con días CCE</h3><p>Días de CxC, inventario y CxP; luego calcular el capital de trabajo y su variación.</p></div><span class="out">ΔCTO</span></div>
+        <div class="route-row"><span class="n">03</span><div><h3>Proyectar CAPEX y depreciación como % de ventas</h3><p>Inversión y gasto no monetario conectados con el crecimiento.</p></div><span class="out">CAPEX · D&A</span></div>
+        <div class="route-row"><span class="n">04</span><div><h3>Calcular el WACC</h3><p>Costo del patrimonio, costo de la deuda y pesos de financiamiento.</p></div><span class="out">WACC</span></div>
+        <div class="route-row"><span class="n">05</span><div><h3>Descontar los flujos y comparar contra el precio</h3><p>FCFF, valor terminal, valor patrimonial y precio por acción.</p></div><span class="out">Precio</span></div>
+      </div>
+      <div class="callout">La secuencia importa: cada paso usa el resultado del anterior. No se calcula el WACC antes de entender qué flujo se va a descontar.</div>
+    </div>
+    <div class="chrome-bot"><span>Ruta de la sesión · 5 pasos</span><span>02 / 32</span></div>
+  </section>
+
+  <section class="slide alt" data-label="03 Ruta en Backus">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>RUTA EN EL MODELO</span></div>
+    <div class="eyebrow">Dónde mirar en el Excel</div><h1 class="slide-title">Los cinco pasos dentro de <em>Backus</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="table-wrap"><table><thead><tr><th>Paso</th><th>Qué proyectar</th><th>Dónde verlo</th></tr></thead><tbody>
+        <tr><td>01 · EGP hasta EBIT</td><td>Ventas, costo de ventas, gastos operativos y utilidad operativa.</td><td class="mono">Supuestos!O13:O19 → Proyeccion!N7:N15</td></tr>
+        <tr><td>02 · CTO con días CCE</td><td>Días de CxC, inventario y CxP; saldos y variación del capital de trabajo.</td><td class="mono">Supuestos!O22:O24 → Proyeccion!N29:N33</td></tr>
+        <tr><td>03 · CAPEX y D&amp;A</td><td>CAPEX y depreciación/amortización como porcentaje de ventas.</td><td class="mono">Supuestos!O28, O32, O35 → Proyeccion!N19, N23, N27</td></tr>
+        <tr><td>04 · WACC</td><td>Ke, Kd, estructura de capital y costo promedio ponderado.</td><td class="mono">WACC!C52:C58</td></tr>
+        <tr><td>05 · Descontar y comparar</td><td>FCFF descontados, valor terminal, equity y precio por acción.</td><td class="mono">DCF!D13:N24 · DCF!C34:C36</td></tr>
+      </tbody></table></div>
+      <div class="callout">En Backus, la proyección empieza en 2024F. Las celdas de la ruta son el punto de partida para explicar el modelo, no una lista de fórmulas para copiar sin entenderlas.</div>
+    </div>
+    <div class="chrome-bot"><span>Ruta en Backus · 5 pasos</span><span>03 / 32</span></div>
+  </section>
+
+  <section class="slide section-page" data-label="04 Bloque ventas">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>BLOQUE 01</span></div>
+    <div class="section-no">01</div><div class="section-kicker">Proyección de ventas</div><h1>El supuesto que mueve <em>todo lo demás</em></h1>
+    <p>Las ventas impulsan costos, márgenes, capital de trabajo, inversión y flujos. Primero se proyectan; luego se valida que la historia sea defendible.</p>
+    <div class="chrome-bot"><span>Proyección de ventas</span><span>04 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="05 Enfoques de ventas">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>VENTAS</span></div>
+    <div class="eyebrow">01 · Proyección de ventas</div><h1 class="slide-title">Tres enfoques; una <em>decisión</em></h1><div class="title-rule"></div>
+    <div class="content table-wrap"><table><thead><tr><th>Enfoque</th><th>Pregunta</th><th>Información</th><th>Principal riesgo</th></tr></thead><tbody>
+      <tr><td>Histórico</td><td>¿A qué ritmo ha crecido?</td><td>Ventas por año</td><td>Asumir que el pasado continúa</td></tr>
+      <tr><td>Top-down</td><td>¿Qué implica el mercado?</td><td>PBI, consumo, tarifas</td><td>Relación macro inestable</td></tr>
+      <tr><td>Bottom-up · P×Q</td><td>¿Qué venderá la empresa?</td><td>Precio, volumen, clientes</td><td>Datos operativos insuficientes</td></tr>
+    </tbody></table>
+      <div class="callout">No son respuestas rivales: son puntos de referencia para triangular un supuesto defendible.</div>
+    </div>
+    <div class="chrome-bot"><span>Enfoques de venta</span><span>05 / 32</span></div>
+  </section>
+
+  <section class="slide alt" data-label="06 Método histórico">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>VENTAS · HISTÓRICO</span></div>
+    <div class="eyebrow">01 · Proyección de ventas</div><h1 class="slide-title">El histórico es un <em>punto de partida</em></h1><div class="title-rule"></div>
+    <div class="content grid2">
+      <div class="formula">g<sub>t</sub> = Ventas<sub>t</sub> / Ventas<sub>t−1</sub> − 1</div>
+      <div class="formula">CAGR = (Ventas<sub>final</sub> / Ventas<sub>inicial</sub>)<sup>1/n</sup> − 1</div>
+      <div class="card"><div class="label">Promedio anual</div><p>Útil cuando los años son comparables. El promedio simple da el mismo peso a cada variación.</p></div>
+      <div class="card"><div class="label">CAGR</div><p>Resume el crecimiento compuesto entre dos fechas; no muestra los altibajos intermedios.</p></div>
+      <div class="callout" style="grid-column:1/-1">Backus: las ventas pasan de <span class="mono">S/ 6,743,109 mil</span> en 2022 a <span class="mono">S/ 7,394,356 mil</span> en 2023: crecimiento aproximado de <span class="mono">9.7%</span>.</div>
+    </div>
+    <div class="chrome-bot"><span>Crecimiento histórico</span><span>06 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="07 Top-down">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>VENTAS · TOP-DOWN</span></div>
+    <div class="eyebrow">01 · Proyección de ventas</div><h1 class="slide-title">Top-down: conectar empresa y <em>economía</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="formula large">Relación histórica = g<sub>ventas</sub> / g<sub>macro</sub><br/>g<sub>ventas futuro</sub> = Relación × g<sub>macro futuro</sub></div>
+      <div class="grid3">
+        <div class="card"><div class="label">1 · Medir</div><p>Elige una variable que tenga relación económica con las ventas: PBI, consumo o inversión.</p></div>
+        <div class="card"><div class="label">2 · Limpiar</div><p>Revisa años de rebote, recesión o cambios estructurales. No promedies mecánicamente.</p></div>
+        <div class="card"><div class="label">3 · Proyectar</div><p>Aplica la relación a una previsión macro y evalúa si sigue teniendo sentido.</p></div>
+      </div>
+      <div class="callout">Backus: la hoja `Proy. Ventas` usa una relación de aproximadamente <span class="mono">1.903×</span>. Con PBI de <span class="mono">3.1%</span>, el crecimiento modelado para 2024F es <span class="mono">5.9%</span>.</div>
+    </div>
+    <div class="chrome-bot"><span>Enfoque top-down</span><span>07 / 32</span></div>
+  </section>
+
+  <section class="slide alt" data-label="08 Bottom-up P por Q">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>VENTAS · BOTTOM-UP</span></div>
+    <div class="eyebrow">01 · Proyección de ventas</div><h1 class="slide-title">Bottom-up: construir desde <em>precio y cantidad</em></h1><div class="title-rule"></div>
+    <div class="content grid2">
+      <div class="formula large">Ventas = Precio × Cantidad</div>
+      <div class="card"><div class="label">Datos útiles</div><ul><li>Unidades vendidas por producto.</li><li>Precio o tarifa promedio.</li><li>Clientes, locales o consumo por cliente.</li></ul></div>
+      <div class="card"><div class="label">Puente de crecimiento</div><p>Separa cuánto viene de más unidades y cuánto de precio o mezcla. Verifica que el volumen sea posible con la capacidad instalada.</p></div>
+      <div class="callout warn">En el Excel de Backus hay desgloses de ingresos, pero la hoja de proyección no presenta volúmenes para calcular P×Q. No se debe inventar esa serie: se necesita la memoria u otra fuente operativa.</div>
+    </div>
+    <div class="chrome-bot"><span>Enfoque bottom-up</span><span>08 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="09 Triangulación de ventas">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>VENTAS · TRIANGULACIÓN</span></div>
+    <div class="eyebrow">01 · Proyección de ventas</div><h1 class="slide-title">Triangular antes de fijar el <em>hard input</em></h1><div class="title-rule"></div>
+    <div class="content grid3">
+      <div class="card"><div class="label">Historia</div><h2>¿Qué cambió?</h2><p>Compara crecimiento proyectado con CAGR y variaciones recientes.</p></div>
+      <div class="card"><div class="label">Mercado</div><h2>¿Qué lo explica?</h2><p>Contrasta PBI, consumo, precios, regulación y participación.</p></div>
+      <div class="card"><div class="label">Operación</div><h2>¿Se puede lograr?</h2><p>Revisa volumen, capacidad, inversiones y estrategia.</p></div>
+      <div class="formula" style="grid-column:1/-1">Proyección elegida = criterio informado, no promedio automático</div>
+      <div class="callout" style="grid-column:1/-1">Documenta por qué eliges un valor, qué evidencia lo respalda y qué condición haría cambiarlo. La cifra exacta importa menos que el razonamiento consistente.</div>
+    </div>
+    <div class="chrome-bot"><span>Triangulación</span><span>09 / 32</span></div>
+  </section>
+
+  <section class="slide deep" data-label="10 Ventas Backus">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CASO BACKUS</span></div>
+    <div class="eyebrow">01 · Proyección de ventas</div><h1 class="slide-title">Backus: leer la proyección en el <em>Excel</em></h1><div class="title-rule"></div>
+    <div class="content grid3">
+      <div class="card"><div class="label">Último histórico · 2023</div><div class="metric">7,394,356</div><div class="metric-caption">S/ miles · hoja `EEFF`</div></div>
+      <div class="card"><div class="label">Ventas · 2024F</div><div class="metric">7,830,668</div><div class="metric-caption">S/ miles · hoja `Proy. Ventas`</div></div>
+      <div class="card"><div class="label">Crecimiento · 2024F</div><div class="metric">5.9%</div><div class="metric-caption">PBI 3.1% × relación 1.903</div></div>
+      <div class="callout" style="grid-column:1/-1">La serie continúa hasta 2033F. Sigue el vínculo entre `Proy. Ventas` y `Supuestos`; evita reemplazar el valor proyectado por un número escrito a mano.</div>
+    </div>
+    <div class="chrome-bot"><span>Aplicación: Backus</span><span>10 / 32</span></div>
+  </section>
+
+  <section class="slide section-page" data-label="11 Bloque costos y CTO">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>BLOQUE 02</span></div>
+    <div class="section-no">02</div><div class="section-kicker">Costos, gastos y capital de trabajo</div><h1>De las ventas al <em>EBIT y al CTO</em></h1>
+    <p>Una proyección no termina en ventas. Debe representar la rentabilidad operativa y el efectivo que el crecimiento absorbe o libera.</p>
+    <div class="chrome-bot"><span>Costos, gastos y CTO</span><span>11 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="12 Costo de ventas">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>COSTO DE VENTAS</span></div>
+    <div class="eyebrow">02 · Del EGP al EBIT</div><h1 class="slide-title">Costo de ventas: el primer <em>margen</em></h1><div class="title-rule"></div>
+    <div class="content grid3">
+      <div class="card"><div class="label">Método</div><h2>% de ventas</h2><div class="formula" style="font-size:28px">Costo = Ventas × % costo</div></div>
+      <div class="card"><div class="label">Criterio</div><h2>Promedio o tendencia</h2><p>Usa un promedio si la serie es estable; si hay tendencia o un año atípico, explica el ajuste antes de proyectar.</p></div>
+      <div class="card"><div class="label">Backus · 2024F</div><div class="metric">31.2%</div><div class="metric-caption">S/ 2,443,127 mil · margen bruto 68.8%</div></div>
+      <div class="callout" style="grid-column:1/-1">El costo de ventas se ancla en la historia o en un driver operativo. No lo proyectes como un número arbitrario: su porcentaje define directamente el margen bruto.</div>
+    </div>
+    <div class="chrome-bot"><span>Costo de ventas</span><span>12 / 32</span></div>
+  </section>
+
+  <section class="slide alt" data-label="13 Gastos operativos">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>GASTOS OPERATIVOS</span></div>
+    <div class="eyebrow">02 · Del EGP al EBIT</div><h1 class="slide-title">Gastos operativos: lo que queda antes del <em>EBIT</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="formula large">EBIT = Ventas − Costo de ventas − Gastos operativos</div>
+      <div class="grid3">
+        <div class="card"><div class="label">Gastos de venta</div><div class="metric">17.8%</div><div class="metric-caption">S/ 1,394,104 mil · Backus 2024F</div></div>
+        <div class="card"><div class="label">Gastos de administración</div><div class="metric">7.3%</div><div class="metric-caption">S/ 572,692 mil · Backus 2024F</div></div>
+        <div class="card"><div class="label">Total operativo</div><div class="metric">25.1%</div><div class="metric-caption">S/ 1,966,796 mil · % de ventas</div></div>
+      </div>
+      <div class="callout">Los gastos financieros no entran aquí: pertenecen al financiamiento, no a la operación que se valora en el FCFF.</div>
+    </div>
+    <div class="chrome-bot"><span>Gastos operativos</span><span>13 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="14 EBIT Backus">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CASO BACKUS · 2024F</span></div>
+    <div class="eyebrow">02 · Del EGP al EBIT</div><h1 class="slide-title">Backus: llegar a la <em>utilidad operativa</em></h1><div class="title-rule"></div>
+    <div class="content grid2">
+      <div class="table-wrap"><table><thead><tr><th>Partida 2024F</th><th>S/ miles</th></tr></thead><tbody>
+        <tr><td>Ventas</td><td class="mono">7,830,668</td></tr><tr><td>Costo de ventas</td><td class="mono">(2,443,127)</td></tr><tr><td>Utilidad bruta</td><td class="mono">5,387,541</td></tr><tr><td>Gastos de venta</td><td class="mono">(1,394,104)</td></tr><tr><td>Gastos de administración</td><td class="mono">(572,692)</td></tr><tr><td>EBIT proyectado</td><td class="mono">3,420,744</td></tr>
+      </tbody></table></div>
+      <div class="content">
+        <div class="formula" style="font-size:26px">Margen EBIT = 3,420,744 / 7,830,668 = 43.7%</div>
+        <div class="callout">En esta versión, `Proyeccion!N12:N14` no incorpora ingresos, gastos u otras ganancias operativas proyectadas. Verifica si son inmateriales, no recurrentes o si falta modelarlas.</div>
+      </div>
+    </div>
+    <div class="chrome-bot"><span>Aplicación: Backus · `Proyeccion`</span><span>14 / 32</span></div>
+  </section>
+
+  <section class="slide alt" data-label="15 Capital de trabajo y días">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CAPITAL DE TRABAJO</span></div>
+    <div class="eyebrow">02 · Capital de trabajo operativo</div><h1 class="slide-title">Proyectar saldos con <em>días</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="formula large">CTO = CxC + Inventarios − CxP</div>
+      <div class="table-wrap"><table><thead><tr><th>Driver</th><th>Fórmula histórica</th><th>Saldo proyectado</th></tr></thead><tbody>
+        <tr><td>Días CxC</td><td>CxC / Ventas × 365</td><td>Ventas × días CxC / 365</td></tr>
+        <tr><td>Días inventario</td><td>Inventarios / Costo ventas × 365</td><td>Costo ventas × días inventario / 365</td></tr>
+        <tr><td>Días CxP</td><td>CxP / Costo ventas × 365</td><td>Costo ventas × días CxP / 365</td></tr>
+      </tbody></table></div>
+      <div class="callout">Usa definiciones consistentes: costo de ventas con signo positivo al calcular ratios de días, aunque el EGP muestre el gasto negativo.</div>
+    </div>
+    <div class="chrome-bot"><span>Capital de trabajo</span><span>15 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="16 Backus capital de trabajo">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CASO BACKUS · CTO</span></div>
+    <div class="eyebrow">02 · Capital de trabajo operativo</div><h1 class="slide-title">Backus: el CTO puede ser <em>negativo</em></h1><div class="title-rule"></div>
+    <div class="content grid2">
+      <div class="table-wrap"><table><thead><tr><th>S/ miles</th><th>2023</th><th>2024F</th></tr></thead><tbody>
+        <tr><td>CxC</td><td class="mono">568,443</td><td class="mono">108,096</td></tr><tr><td>Inventarios</td><td class="mono">448,864</td><td class="mono">436,800</td></tr><tr><td>CxP</td><td class="mono">1,472,033</td><td class="mono">1,432,471</td></tr><tr><td>CTO / NOWC</td><td class="mono">(454,726)</td><td class="mono">(887,575)</td></tr>
+      </tbody></table></div>
+      <div class="content">
+        <div class="card"><div class="label">Interpretación</div><p>Las cuentas por pagar superan CxC más inventarios: los proveedores financian más capital de trabajo del que la empresa inmoviliza en esas dos cuentas.</p></div>
+        <div class="callout">Un CTO negativo no es automáticamente un error. Investiga el modelo de negocio y la composición de las cuentas antes de interpretarlo.</div>
+      </div>
+    </div>
+    <div class="chrome-bot"><span>Aplicación: Backus · `Proyeccion!M29:N32`</span><span>16 / 32</span></div>
+  </section>
+
+  <section class="slide deep" data-label="17 Decisión días CxC">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CASO BACKUS · REVISIÓN</span></div>
+    <div class="eyebrow">02 · Capital de trabajo operativo</div><h1 class="slide-title">Una decisión que cambia el FCFF: días de <em>CxC</em></h1><div class="title-rule"></div>
+    <div class="content grid3">
+      <div class="card"><div class="label">2022 histórico</div><div class="metric">5.04</div><div class="metric-caption">días de CxC</div></div>
+      <div class="card"><div class="label">2023 histórico</div><div class="metric">28.06</div><div class="metric-caption">días de CxC</div></div>
+      <div class="card"><div class="label">2024F del modelo</div><div class="metric">5.04</div><div class="metric-caption">retoma el dato de 2022</div></div>
+      <div class="callout warn" style="grid-column:1/-1">La plantilla hace que `Supuestos!O22` tome `Supuestos!M22`. El archivo no documenta por qué deja de usar los 28.06 días de 2023. Trátalo como una decisión que debe justificarse y revisarse, no como una regla automática.</div>
+      <div class="callout" style="grid-column:1/-1">Si 2024F usara 28.06 días, las CxC serían aproximadamente <span class="mono">S/ 601,985 mil</span>, frente a <span class="mono">S/ 108,096 mil</span> del modelo: casi <span class="mono">S/ 493,889 mil</span> más inmovilizados, antes de otros efectos.</div>
+    </div>
+    <div class="chrome-bot"><span>Lectura crítica de supuestos</span><span>17 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="18 Variación del CTO">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CAPITAL DE TRABAJO · CAJA</span></div>
+    <div class="eyebrow">02 · Efecto en caja</div><h1 class="slide-title">El cambio del CTO, no su nivel, entra al <em>flujo</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="formula large">ΔCTO<sub>t</sub> = CTO<sub>t</sub> − CTO<sub>t−1</sub></div>
+      <div class="grid2">
+        <div class="card"><div class="label">ΔCTO positivo</div><h2>Absorbe caja</h2><p>Más inversión en CxC e inventarios, neta de crédito de proveedores. Se resta en FCFF.</p></div>
+        <div class="card"><div class="label">ΔCTO negativo</div><h2>Libera caja</h2><p>Menos efectivo inmovilizado. Restar un valor negativo aumenta el FCFF.</p></div>
+      </div>
+      <div class="callout">Backus: el CTO pasa de <span class="mono">−454,726</span> en 2023 a <span class="mono">−887,575</span> en 2024F. La variación es <span class="mono">−432,849</span>; en el FCFF, aporta <span class="mono">+432,849</span> por liberación modelada.</div>
+    </div>
+    <div class="chrome-bot"><span>Variación del CTO</span><span>18 / 32</span></div>
+  </section>
+
+  <section class="slide section-page" data-label="19 Bloque CAPEX y FCFF">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>BLOQUE 03</span></div>
+    <div class="section-no">03</div><div class="section-kicker">Inversión y flujo libre</div><h1>De EBIT a <em>FCFF</em></h1>
+    <p>La utilidad operativa se convierte en flujo después de impuestos, reinversión y capital de trabajo.</p>
+    <div class="chrome-bot"><span>Construcción del FCFF</span><span>19 / 32</span></div>
+  </section>
+
+  <section class="slide alt" data-label="20 CAPEX">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CAPEX</span></div>
+    <div class="eyebrow">03 · Inversión</div><h1 class="slide-title">CAPEX: distinguir caja, adiciones y <em>saldo bruto</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="table-wrap"><table><thead><tr><th>Medida</th><th>Qué representa</th><th>Backus 2023 · S/ miles</th></tr></thead><tbody>
+        <tr><td>Compras en flujo de efectivo</td><td>Desembolsos reportados por adquisición de PPE e intangibles.</td><td class="mono">EEFF!M70 · 345,605</td></tr>
+        <tr><td>Adiciones en nota de activos</td><td>Adiciones registradas en el detalle de PPE e intangibles.</td><td class="mono">EEFF!M87 · 456,889</td></tr>
+        <tr><td>Variación de PPE bruto</td><td>Saldo final menos inicial; puede incluir bajas, transferencias y otros movimientos.</td><td>Requiere conciliar la nota</td></tr>
+      </tbody></table></div>
+      <div class="callout">No son magnitudes intercambiables. La plantilla usa `EEFF!70` para el histórico de CAPEX y `Supuestos!28` para estimar CAPEX/Ventas: sigue ese criterio en el ejercicio y explica la diferencia.</div>
+    </div>
+    <div class="chrome-bot"><span>CAPEX · fuentes y definiciones</span><span>20 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="21 Depreciación y amortización">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>D&A</span></div>
+    <div class="eyebrow">03 · Inversión</div><h1 class="slide-title">D&A reduce utilidad, pero no es salida de <em>caja</em></h1><div class="title-rule"></div>
+    <div class="content grid2">
+      <div class="card"><div class="label">Depreciación</div><p>Distribuye el costo de activos tangibles a lo largo de su vida útil. Se vincula con PPE depreciable.</p></div>
+      <div class="card"><div class="label">Amortización</div><p>Distribuye el costo de ciertos activos intangibles a lo largo del tiempo.</p></div>
+      <div class="formula">En FCFF: <span class="accent">se suma D&A</span> porque fue gasto contable sin desembolso del período.</div>
+      <div class="card"><div class="label">Backus · 2024F</div><p>Depreciación: <span class="mono">415,557</span><br/>Amortización: <span class="mono">28,448</span><br/>Total D&A: <span class="mono">444,005</span> S/ miles.</p></div>
+      <div class="callout" style="grid-column:1/-1">Evita doble conteo: usa una sola metodología coherente para depreciación proyectada y para los activos depreciables.</div>
+    </div>
+    <div class="chrome-bot"><span>Depreciación y amortización</span><span>21 / 32</span></div>
+  </section>
+
+  <section class="slide deep" data-label="22 Fórmula FCFF">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>FCFF</span></div>
+    <div class="eyebrow">03 · Flujo de caja libre</div><h1 class="slide-title">FCFF: efectivo disponible para deuda y <em>patrimonio</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="formula large">FCFF = EBIT × (1 − T) + D&A − ΔCTO − CAPEX</div>
+      <div class="grid4">
+        <div class="card"><div class="label">EBIT × (1−T)</div><p>NOPAT: utilidad operativa después de impuestos, sin estructura financiera.</p></div>
+        <div class="card"><div class="label">+ D&A</div><p>Se revierte el gasto contable no monetario.</p></div>
+        <div class="card"><div class="label">− ΔCTO</div><p>Se descuenta la caja absorbida; una liberación se suma.</p></div>
+        <div class="card"><div class="label">− CAPEX</div><p>Se resta la inversión en PPE e intangibles.</p></div>
+      </div>
+      <div class="callout">No incluyas intereses ni deuda en FCFF. Ese flujo se descuenta al WACC.</div>
+    </div>
+    <div class="chrome-bot"><span>Fórmula del FCFF</span><span>22 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="23 FCFF Backus">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CASO BACKUS · FCFF 2024F</span></div>
+    <div class="eyebrow">03 · Flujo de caja libre</div><h1 class="slide-title">Backus: construir el FCFF <em>paso a paso</em></h1><div class="title-rule"></div>
+    <div class="content grid2">
+      <div class="table-wrap"><table><thead><tr><th>Componente · S/ miles</th><th>2024F</th></tr></thead><tbody>
+        <tr><td>EBIT</td><td class="mono">3,420,744</td></tr><tr><td>Impuesto operativo · 29.5%</td><td class="mono">(1,009,119)</td></tr><tr><td>NOPAT</td><td class="mono">2,411,625</td></tr><tr><td>+ Depreciación y amortización</td><td class="mono">444,005</td></tr><tr><td>− Variación CTO · (−432,849)</td><td class="mono">432,849</td></tr><tr><td>− CAPEX</td><td class="mono">(446,389)</td></tr>
+        <tr><td>FCFF</td><td class="mono">2,842,089</td></tr>
+      </tbody></table></div>
+      <div class="content">
+        <div class="formula">2,411,625 + 444,005 + 432,849 − 446,389</div>
+        <div class="card"><div class="label">Control</div><p>El valor coincide con el FCFF 2024F mostrado en `DCF!D17`. La suma de partidas redondeadas puede diferir en S/ 1 mil; Excel suma valores no redondeados.</p></div>
+        <div class="callout warn">El resultado depende de la fuerte liberación de CTO asociada al supuesto de 5.04 días de CxC. Revisa el supuesto antes de interpretar el flujo.</div>
+      </div>
+    </div>
+    <div class="chrome-bot"><span>Aplicación: Backus · cifras del archivo</span><span>23 / 32</span></div>
+  </section>
+
+  <section class="slide alt" data-label="24 FCFF y FCFE">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>FLUJOS Y TASAS</span></div>
+    <div class="eyebrow">03 · Flujo de caja libre</div><h1 class="slide-title">El flujo determina la tasa de <em>descuento</em></h1><div class="title-rule"></div>
+    <div class="content table-wrap"><table><thead><tr><th>Flujo</th><th>Disponible para</th><th>Tasa apropiada</th><th>Intereses/deuda</th></tr></thead><tbody>
+      <tr><td>FCFF</td><td>Accionistas y acreedores</td><td>WACC</td><td>Antes de financiamiento</td></tr>
+      <tr><td>FCFE</td><td>Accionistas</td><td>Ke</td><td>Después de deuda neta e intereses</td></tr>
+    </tbody></table>
+      <div class="formula">FCFF ↔ WACC &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; FCFE ↔ Ke</div>
+      <div class="callout">No descuentas un FCFF con Ke: las perspectivas del flujo y de la tasa deben coincidir.</div>
+    </div>
+    <div class="chrome-bot"><span>Consistencia flujo–tasa</span><span>24 / 32</span></div>
+  </section>
+
+  <section class="slide section-page" data-label="25 Bloque valoración">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>BLOQUE 04</span></div>
+    <div class="section-no">04</div><div class="section-kicker">Valoración por DCF</div><h1>De los flujos al <em>valor</em></h1>
+    <p>El valor presente depende de lo que proyectas, de cómo lo descuentas y de la continuidad del negocio después del horizonte explícito.</p>
+    <div class="chrome-bot"><span>Valoración por DCF</span><span>25 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="26 WACC">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>WACC</span></div>
+    <div class="eyebrow">04 · Costo de capital</div><h1 class="slide-title">WACC: costo promedio de las fuentes de <em>capital</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="formula large">WACC = E/(D+E) × Ke + D/(D+E) × Kd × (1−T)</div>
+      <div class="grid3">
+        <div class="card"><div class="label">Ke</div><p>Retorno requerido por los accionistas; en el modelo se estima con CAPM y ajustes de mercado.</p></div>
+        <div class="card"><div class="label">Kd</div><p>Costo de la deuda. Se multiplica por (1−T) para reflejar el escudo fiscal de intereses.</p></div>
+        <div class="card"><div class="label">Pesos</div><p>La estructura combina deuda y patrimonio; el modelo usa valores de mercado.</p></div>
+      </div>
+      <div class="callout">Antes de descontar, verifica moneda, nominalidad, fecha de inputs y consistencia entre los flujos y la tasa.</div>
+    </div>
+    <div class="chrome-bot"><span>Costo de capital</span><span>26 / 32</span></div>
+  </section>
+
+  <section class="slide deep" data-label="27 WACC Backus">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CASO BACKUS · WACC</span></div>
+    <div class="eyebrow">04 · Costo de capital</div><h1 class="slide-title">Backus: el WACC es un <em>resultado de inputs</em></h1><div class="title-rule"></div>
+    <div class="content grid4">
+      <div class="card"><div class="label">Ke nominal S/</div><div class="metric">12.45%</div><div class="metric-caption">CAPM e inflación</div></div>
+      <div class="card"><div class="label">Kd</div><div class="metric">9.26%</div><div class="metric-caption">costo de deuda estimado</div></div>
+      <div class="card"><div class="label">Peso patrimonio</div><div class="metric">97.64%</div><div class="metric-caption">valor de mercado</div></div>
+      <div class="card"><div class="label">WACC</div><div class="metric">12.31%</div><div class="metric-caption">hoja `WACC!C58`</div></div>
+      <div class="callout" style="grid-column:1/-1">El cálculo usa supuestos del archivo: beta, prima de riesgo, tasa libre de riesgo, riesgo país, inflación y precios/capitalización. Actualiza y documenta esos inputs antes de reutilizar el valor.</div>
+    </div>
+    <div class="chrome-bot"><span>Aplicación: Backus · inputs del archivo</span><span>27 / 32</span></div>
+  </section>
+
+  <section class="slide alt" data-label="28 DCF y valor terminal">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>DCF</span></div>
+    <div class="eyebrow">04 · Valor presente</div><h1 class="slide-title">Descontar flujos y estimar el valor <em>terminal</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="formula">EV = Σ FCFF<sub>t</sub> / (1+WACC)<sup>t</sup> + VT<sub>n</sub> / (1+WACC)<sup>n</sup></div>
+      <div class="formula">VT<sub>n</sub> = FCFF<sub>n</sub> × (1+g) / (WACC−g)</div>
+      <div class="grid2">
+        <div class="card"><div class="label">Horizonte explícito</div><p>Proyecta cada año en detalle y descuéntalo al presente.</p></div>
+        <div class="card"><div class="label">Perpetuidad</div><p>Representa los flujos posteriores con crecimiento sostenible. Debe cumplirse <span class="mono">g &lt; WACC</span>.</p></div>
+      </div>
+      <div class="callout">En el modelo Backus: horizonte 2024F–2033F, WACC aproximado de 12.31% y g de 3%. El crecimiento perpetuo requiere sustento; no se elige por costumbre.</div>
+    </div>
+    <div class="chrome-bot"><span>DCF y valor terminal</span><span>28 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="29 Valor empresa a acción">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>VALORACIÓN</span></div>
+    <div class="eyebrow">04 · Del valor empresa al precio</div><h1 class="slide-title">Del valor de la operación al valor por <em>acción</em></h1><div class="title-rule"></div>
+    <div class="content">
+      <div class="flow" style="grid-template-columns:repeat(4,1fr)">
+        <div class="flow-item"><span class="n">01</span><strong>Valor Empresa</strong><span>Valor presente de FCFF + VT</span></div>
+        <div class="flow-item"><span class="n">02</span><strong>Valor Patrimonial</strong><span>EV − deuda neta</span></div>
+        <div class="flow-item"><span class="n">03</span><strong>Acciones equivalentes</strong><span>Considera clases y derechos</span></div>
+        <div class="flow-item"><span class="n">04</span><strong>Valor por acción</strong><span>Equity / acciones</span></div>
+      </div>
+      <div class="formula">Deuda neta = Deuda financiera − Caja</div>
+      <div class="callout">La versión revisada del modelo muestra EV de <span class="mono">S/ 32,087 millones</span>, valor patrimonial de <span class="mono">S/ 32,437 millones</span> y valor de la acción de inversión de <span class="mono">S/ 24.05</span>. Son resultados de esa versión y sus inputs, no cotizaciones actuales.</div>
+    </div>
+    <div class="chrome-bot"><span>Puente de valoración · Backus</span><span>29 / 32</span></div>
+  </section>
+
+  <section class="slide alt" data-label="30 Sensibilidad">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>SENSIBILIDAD</span></div>
+    <div class="eyebrow">04 · Riesgo de supuestos</div><h1 class="slide-title">Una valorización es un <em>rango de escenarios</em></h1><div class="title-rule"></div>
+    <div class="content grid3">
+      <div class="card"><div class="label">WACC</div><p>Un cambio pequeño en la tasa puede mover mucho el valor presente.</p></div>
+      <div class="card"><div class="label">g perpetuo</div><p>Afecta el valor terminal, que suele explicar una fracción importante del EV.</p></div>
+      <div class="card"><div class="label">Reinversión</div><p>CAPEX, márgenes y CTO definen cuánto flujo queda disponible.</p></div>
+      <div class="callout" style="grid-column:1/-1">Muestra matrices o escenarios de WACC/g y escenarios operativos. La variación de días de CxC en Backus ilustra cómo un solo driver puede alterar el FCFF.</div>
+      <div class="callout warn" style="grid-column:1/-1">No presentes un precio objetivo como certeza. El análisis de sensibilidad revela qué supuestos explican el resultado.</div>
+    </div>
+    <div class="chrome-bot"><span>Sensibilidad</span><span>30 / 32</span></div>
+  </section>
+
+  <section class="slide" data-label="31 Validación del modelo">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CONTROL DE CALIDAD</span></div>
+    <div class="eyebrow">Cierre · Validación</div><h1 class="slide-title">Checklist para revisar un <em>modelo</em></h1><div class="title-rule"></div>
+    <div class="content grid2">
+      <div class="card"><div class="label">Datos y supuestos</div><ul><li>¿Periodo, moneda y escala son consistentes?</li><li>¿Las partidas atípicas están investigadas?</li><li>¿Las tasas y márgenes tienen fuente y explicación?</li><li>¿Hay saltos de días que requieran transición?</li></ul></div>
+      <div class="card"><div class="label">Flujo y valoración</div><ul><li>¿Los signos de ΔCTO y CAPEX son correctos?</li><li>¿La depreciación se suma una sola vez?</li><li>¿El FCFF proyectado se compara con la historia?</li><li>¿WACC y g están en la misma moneda/nominalidad?</li></ul></div>
+      <div class="callout" style="grid-column:1/-1">La versión de Backus contiene fórmulas `#REF!` en `Supuestos!N134:N136`, fuera del recorrido central. No uses esas partidas para derivar conclusiones; revisa la hoja antes de ampliar la proyección del balance.</div>
+    </div>
+    <div class="chrome-bot"><span>Control de calidad</span><span>31 / 32</span></div>
+  </section>
+
+  <section class="slide deep" data-label="32 Cierre y fuentes">
+    <div class="chrome-top"><span class="brand"><span class="brand-mark">HG</span> Hugo Gutierrez · Finanzas</span><span>CIERRE</span></div>
+    <div class="eyebrow">Una última idea</div><h1 class="slide-title">Un buen modelo no predice: hace explícito el <em>razonamiento</em></h1><div class="title-rule"></div>
+    <div class="content grid2">
+      <div class="card"><div class="label">Principio de trabajo</div><p>Fuente confiable, supuesto defendible, fórmula trazable y resultado revisado. Si cambia la evidencia, cambia el modelo.</p></div>
+      <div class="card"><div class="label">Fuentes y alcance</div><p>EEFF y notas de Backus publicados por la SMV, consolidados en el modelo de referencia proporcionado por el autor. Metodología y ejemplos desarrollados por Hugo Gutierrez.</p></div>
+      <div class="callout" style="grid-column:1/-1">Los datos de mercado, precios, tasas y valoración reflejan los inputs de una versión del archivo. Actualízalos antes de cualquier análisis. Este material es educativo y no constituye asesoría ni recomendación de inversión.</div>
+    </div>
+    <div class="chrome-bot"><span>Hugo Gutierrez · Guía de referencia</span><span>32 / 32</span></div>
+  </section>
+
+</deck-stage>
+
+<!-- DOWNLOAD PDF -->
+<style>
+  .pdf-fab {
+    position: fixed; top: 16px; right: 16px; z-index: 9999;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 14px 10px 12px;
+    background: var(--ink); color: var(--bg);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(10,13,18,0.18), 0 1px 0 rgba(255,255,255,0.04) inset;
+    transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .pdf-fab:hover { background: var(--accent-deep); transform: translateY(-1px); box-shadow: 0 10px 28px rgba(31,107,94,0.30), 0 1px 0 rgba(255,255,255,0.06) inset; }
+  .pdf-fab:active { transform: translateY(0); }
+  .pdf-fab .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent-light); box-shadow: 0 0 0 3px rgba(168,217,206,0.18); }
+  .pdf-fab i { font-size: 16px; line-height: 1; }
+  .pdf-fab .hint { opacity: 0.55; font-size: 11px; margin-left: 4px; padding-left: 8px; border-left: 1px solid rgba(255,255,255,0.18); }
+  @media print { .pdf-fab { display: none !important; } }
+  body.deck-presenting .pdf-fab,
+  deck-stage[presenting] ~ .pdf-fab { display: none !important; }
+</style>
+
+<button class="pdf-fab" type="button" onclick="window.print()" title="Descargar PDF (Cmd/Ctrl + P)">
+  <i class="ti ti-file-type-pdf" aria-hidden="true"></i>
+  <span>Descargar PDF</span>
+  <span class="hint">⌘P</span>
+</button>
+
+<script src="deck-stage.js?v=20261002b"></script>
+
+<!-- CONTROLES FLOTANTES: R Rail · P PDF · F Fullscreen -->
+<style>
+  .deck-controls{position:fixed;bottom:18px;right:18px;display:flex;gap:8px;z-index:9998;opacity:0;transition:opacity .25s}
+  .deck-controls.visible{opacity:1}
+  .deck-btn{width:36px;height:36px;border-radius:10px;border:.5px solid rgba(255,255,255,.18);background:rgba(10,13,18,.72);backdrop-filter:blur(10px);color:rgba(255,255,255,.78);font-size:18px;display:grid;place-items:center;cursor:pointer;transition:all .15s;padding:0}
+  .deck-btn:hover{background:rgba(10,13,18,.92);color:#fff;border-color:rgba(255,255,255,.35)}
+  .deck-btn.active{background:rgba(31,107,94,.88);border-color:rgba(31,107,94,.66);color:#fff}
+  @media print { .deck-controls { display: none !important; } }
+</style>
+<div class="deck-controls" id="deck-controls" role="toolbar" aria-label="Controles de la guía">
+  <button class="deck-btn" id="btn-rail" title="Ocultar/mostrar panel — R" aria-label="Ocultar o mostrar panel de miniaturas"><i class="ti ti-layout-sidebar" id="rail-icon"></i></button>
+  <button class="deck-btn" id="btn-pdf" title="Descargar PDF — P" aria-label="Descargar PDF"><i class="ti ti-file-download"></i></button>
+  <button class="deck-btn" id="btn-fullscreen" title="Pantalla completa — F" aria-label="Pantalla completa"><i class="ti ti-maximize" id="fs-icon"></i></button>
+</div>
+<script>
+  (function(){
+    const controls = document.getElementById('deck-controls');
+    const fsIcon   = document.getElementById('fs-icon');
+    const railBtn  = document.getElementById('btn-rail');
+    let hideTimer;
+
+    function showControls(){
+      controls.classList.add('visible');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(()=>controls.classList.remove('visible'), 2500);
+    }
+    document.addEventListener('mousemove', showControls);
+    document.addEventListener('keydown',   showControls);
+
+    function toggleRail(){
+      const stage = document.querySelector('deck-stage');
+      if(!stage) return;
+      const hidden = stage.hasAttribute('no-rail');
+      if(hidden){ stage.removeAttribute('no-rail'); railBtn.classList.remove('active'); }
+      else      { stage.setAttribute('no-rail','');  railBtn.classList.add('active');    }
+    }
+    railBtn.addEventListener('click', toggleRail);
+
+    document.getElementById('btn-pdf').addEventListener('click', ()=> window.print());
+
+    function toggleFS(){
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    document.addEventListener('fullscreenchange',()=>{
+      fsIcon.className = document.fullscreenElement ? 'ti ti-minimize' : 'ti ti-maximize';
+    });
+    document.getElementById('btn-fullscreen').addEventListener('click', toggleFS);
+
+    document.addEventListener('keydown',(e)=>{
+      if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+      const key = e.key.toLowerCase();
+      if(key !== 'r' && key !== 'p' && key !== 'f') return;
+      e.preventDefault();
+      e.stopPropagation();
+      if(key === 'r') toggleRail();
+      if(key === 'p') window.print();
+      if(key === 'f') toggleFS();
+    });
+
+    showControls();
+  })();
+</script>
+
+<script type="application/json" id="speaker-notes">
+[
+  "Presentar el recurso como una guía personal de consulta. No es material institucional ni una recomendación de inversión.",
+  "Abrir la clase con la ruta de cinco pasos: EGP hasta EBIT, CTO con días CCE, CAPEX y depreciación como porcentaje de ventas, WACC y descuento contra el precio. Señalar que este es el orden que seguiremos.",
+  "Ubicar los cinco pasos en el archivo de Backus. No entrar todavía en el detalle de cada fórmula: mostrar dónde está cada bloque para que los alumnos sepan a qué hoja volver durante la sesión.",
+  "Abrir el bloque de ventas: la calidad del crecimiento elegido se propaga a casi todas las proyecciones posteriores.",
+  "Aclarar diferencia entre promedio de variaciones y CAGR. El 9.7 por ciento de Backus es 2023 versus 2022, no una estimación futura.",
+  "La relación macro del archivo es cercana a 1.903. La elección de años para estimarla merece revisión; no debe incluirse automáticamente una crisis o rebote.",
+  "En el modelo Backus, 3.1 por ciento de PBI por 1.903 da cerca de 5.9 por ciento de crecimiento. Es el mecanismo de la hoja, no un pronóstico independiente actualizado.",
+  "El archivo presenta desgloses de ingresos pero no una serie operativa suficiente de precio y volumen para aplicar P por Q sin información adicional.",
+  "Pedir al lector que escriba la razón del supuesto elegido, evidencia y riesgos. La triangulación no es un promedio aritmético obligatorio.",
+  "Los importes están en miles de soles. La proyección 2024F de ventas llega a 7,830,668 desde 7,394,356 en 2023.",
+  "El segundo bloque conecta ventas con EBIT, costo de ventas, gastos y efectivo operativo. Ahora pasamos de ventas a utilidad operativa y luego a CTO.",
+  "Explicar el costo de ventas como porcentaje de ventas: 31.2 por ciento en 2024F, S/ 2,443,127 mil, margen bruto de 68.8 por ciento. Revisar estabilidad, tendencia y notas antes de proyectar.",
+  "Separar gastos de venta y administración: 17.8 por ciento y 7.3 por ciento de ventas, equivalentes a S/ 1,394,104 y 572,692 mil. No incluir gastos financieros.",
+  "El EBIT 2024F es S/ 3,420,744 mil, un margen de 43.7 por ciento. Revisar si las líneas operativas omitidas son inmateriales o no recurrentes.",
+  "Explicar fórmulas de días. Usar costo de ventas absoluto al calcular inventario y cuentas por pagar.",
+  "Un CTO negativo puede ser propio del poder de negociación y la rotación de una empresa. Revisar cuentas y definiciones antes de llamarlo anomalía.",
+  "Llamar la atención a la elección 2024F de días CxC. La plantilla vuelve a 5.04 desde 28.06 días; la causa no está explicada en el archivo.",
+  "Aclarar que la variación, y no el saldo absoluto, entra en el flujo. El cambio negativo de CTO del modelo se traduce en una contribución positiva al FCFF.",
+  "Abrir capítulo de inversión y flujo libre. En el FCFF no se mezclan intereses ni pagos de deuda.",
+  "La guía de referencia dice que CAPEX puede medirse con diferentes fuentes. La plantilla usa compras de efectivo en EEFF!70, mientras EEFF!87 toma adiciones de la nota. Conciliar antes de comparar.",
+  "D&A se agrega de vuelta porque no es desembolso corriente. Confirmar que las medidas de depreciación y amortización no se dupliquen.",
+  "Explicar cada sumando del FCFF y el signo de la variación de CTO. Una variación positiva absorbe fondos; una negativa los libera.",
+  "La suma de los componentes reproduce el FCFF de 2024F de DCF!D17 en el archivo. La liberación de CTO depende de los días de CxC usados.",
+  "Comparar FCFF y FCFE para entender por qué se usan tasas distintas. La guía desarrolla principalmente FCFF.",
+  "Abrir el capítulo de valoración. Recordar que proyectar flujos no equivale todavía a obtener valor presente.",
+  "Descomponer el WACC y mencionar pesos de mercado, costo de deuda después de impuestos, moneda y fecha de inputs.",
+  "Los valores corresponden a los inputs guardados en la versión revisada, no a datos que deban tratarse como actuales.",
+  "Explicar el horizonte explícito y la perpetuidad. g debe ser sostenible y menor que WACC; la diferencia WACC menos g no puede ser cero ni negativa.",
+  "El puente de EV a equity descuenta deuda neta. Backus tiene clases de acciones; revisar la metodología de acciones equivalentes antes de comparar precio por acción.",
+  "Una tabla de sensibilidad debe comunicar incertidumbre, no esconderla. Añadir escenarios operativos además de WACC y g.",
+  "Usar este checklist como revisión final antes de compartir un modelo. N134:N136 tienen errores de referencia en la versión examinada.",
+  "Cerrar con la idea de trazabilidad y explicar el alcance educativo. Actualizar toda información sensible al tiempo antes de reutilizar la valoración."
+]
+</script>
+</body>
+</html>

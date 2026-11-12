@@ -18,6 +18,7 @@ Hugo Gutierrez trabaja en modelamiento financiero corporativo, valorización de 
 ## Guías de referencia
 
 - [Índice de guías](https://hgfincorp.com/guias/): respuestas directas con ejemplo numérico resuelto sobre valorización, análisis financiero y Bloomberg Terminal.
+- [Proyección financiera y valoración DCF con Backus](https://hgfincorp.com/guias/proyeccion-financiera-dcf-backus/): guía interactiva de 32 slides desde el EGP hasta el precio por acción.
 - [Cómo calcular el WACC paso a paso](https://hgfincorp.com/guias/wacc-paso-a-paso/)
 - [Cómo armar un FCFF y FCFE desde cero](https://hgfincorp.com/guias/fcff-fcfe-desde-cero/)
 - [Análisis Dupont explicado con ejemplo](https://hgfincorp.com/guias/analisis-dupont/)
