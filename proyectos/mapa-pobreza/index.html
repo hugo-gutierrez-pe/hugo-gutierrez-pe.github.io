@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;font:14px system-ui,sans-serif;color:#1c1c1c}
 #ctl h1{font-size:15px;margin:0 0 6px}
 #ctl label{display:block;margin:6px 0 2px;font-size:12px;color:#555}
 #ctl select{width:100%;padding:4px}
-#top{top:10px;right:10px;width:250px;max-height:60vh;overflow:auto;font-size:12px}
+#top{top:10px;right:10px;width:270px;max-height:60vh;overflow:auto;font-size:12px}
 #top h2{font-size:13px;margin:0 0 4px}
 #top ol{margin:0;padding-left:20px}
 #leg{bottom:20px;left:10px;font-size:12px}
@@ -26,6 +26,10 @@ html,body{margin:0;height:100%;font:14px system-ui,sans-serif;color:#1c1c1c}
 .leaflet-tooltip-pane .ciu1,.leaflet-tooltip-pane .ciu2{pointer-events:none}
 #volver{display:block;font-size:12px;margin-bottom:4px;color:#1a56db;text-decoration:none}
 #opc{display:none}
+#filtro{display:flex;gap:4px}#filtro input{width:0;flex:1;padding:4px}#ctl #filtro select{width:auto}
+#filtro button,#chips button{border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;font:12px system-ui,sans-serif;padding:2px 6px}
+#chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}#chips button[aria-pressed=true]{background:#1a56db;border-color:#1a56db;color:#fff}
+#cuenta{font-size:12px;font-weight:600;margin-top:4px}
 @media(max-width:700px){#top,#nota{display:none}
 #ctl{left:8px;right:8px;max-width:none;top:8px;padding:8px 10px}
 #ctl label{margin:3px 0 1px}
@@ -33,7 +37,7 @@ html,body{margin:0;height:100%;font:14px system-ui,sans-serif;color:#1c1c1c}
 #opc{display:block;margin-top:6px;border:0;background:none;padding:0;color:#1a56db;font:12px system-ui,sans-serif}
 #refs{display:none}#ctl.abierto #refs{display:block}
 #leg{font-size:10px;padding:6px 8px;bottom:18px;left:8px}#leg i{width:12px;height:9px}
-.ciu2{display:none}}
+.ciu2{display:none}#chips{display:none}}
 </style></head><body>
 <div id="map"></div>
 <div class="panel" id="ctl">
@@ -47,6 +51,14 @@ html,body{margin:0;height:100%;font:14px system-ui,sans-serif;color:#1c1c1c}
 </select>
 <label id="lblind">Indicador</label>
 <select id="ind"></select>
+<label for="fval">Mostrar solo</label>
+<div id="filtro">
+<input id="fval" type="number" min="0" inputmode="decimal" placeholder="todo">
+<select id="fdir" aria-label="Dirección del filtro"><option value="mas">o más</option><option value="menos">o menos</option></select>
+<button id="fquitar" type="button">Quitar</button>
+</div>
+<div id="chips"></div>
+<div id="cuenta" aria-live="polite"></div>
 <button id="opc" type="button" aria-expanded="false">Capas de referencia ▾</button>
 <div id="refs">
 <label>Referencias</label>
@@ -95,7 +107,7 @@ const CIU=[["Lima",-12.046,-77.043,1],["Arequipa",-16.409,-71.537,1],["Trujillo"
 let layer=null,nivel="dep",ind="pobreza_2025";
 const map=L.map("map",{zoomSnap:.25});
 const movil=matchMedia("(max-width:700px)").matches;
-map.fitBounds([[-18.4,-81.4],[-0.05,-68.6]],{paddingTopLeft:movil?[0,150]:[0,0]});
+map.fitBounds([[-18.4,-81.4],[-0.05,-68.6]],{paddingTopLeft:movil?[0,200]:[0,0]});
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",{attribution:"Esri, HERE, Garmin | Datos: INEI",maxZoom:12}).addTo(map);
 map.createPane("bordes");map.getPane("bordes").style.zIndex=450;map.getPane("bordes").style.pointerEvents="none";
 map.createPane("ciudades");map.getPane("ciudades").style.zIndex=460;
@@ -113,7 +125,7 @@ async function draw(){
  if(layer)map.removeLayer(layer);
  const d=DATA[nivel];
  layer=L.geoJSON(d,{
-  style:f=>({fillColor:col(f.properties[ind],ind),fillOpacity:.85,color:"#fff",weight:nivel=="dist"?.2:nivel=="prov"?.5:1}),
+  style:f=>({fillColor:pasa(f.properties[ind])?col(f.properties[ind],ind):"#c4c4c4",fillOpacity:.85,color:"#fff",weight:nivel=="dist"?.2:nivel=="prov"?.5:1}),
   onEachFeature:(f,l)=>{
    const p=f.properties;let t="<b>"+p.nombre+"</b><br>"+INDS[nivel].find(x=>x[0]==ind)[1]+": <b>"+fmt(p[ind])+"</b>";
    if(nivel=="dist")t+="<br>IC 95%: "+p.conf_95_inf+"% – "+p.conf_95_sup+"%<br>Pob. 2020: "+(p.pob_2020?Math.round(p.pob_2020).toLocaleString("es-PE"):"s/d");
@@ -122,22 +134,36 @@ async function draw(){
    l.on("mouseover",()=>l.setStyle({weight:2,color:"#222"}));
    l.on("mouseout",()=>layer.resetStyle(l));
   }}).addTo(map);
- legend();ranking();document.getElementById("nota").textContent=NOTAS[nivel];
+ chips();legend();ranking();document.getElementById("nota").textContent=NOTAS[nivel];
 }
+const UNI={dep:"departamentos",prov:"provincias",dist:"distritos"};
+let corte=null;
+const red=v=>{const u=sc(ind).u;return +v.toFixed(u=="S/"?0:u=="%"?1:3)};
+function pasa(v){if(corte==null)return true;if(v==null)return false;return document.getElementById("fdir").value=="mas"?red(v)>=corte:red(v)<=corte}
+function chips(){const c=document.getElementById("chips");c.innerHTML="";brk(ind).forEach(b=>{const x=document.createElement("button");x.type="button";x.textContent=fmt(b);x.setAttribute("aria-pressed",corte===b);x.onclick=()=>filtrar(corte===b?null:b);c.appendChild(x)})}
+function filtrar(v){corte=v;document.getElementById("fval").value=v==null?"":v;if(layer)layer.setStyle(layer.options.style);chips();legend();ranking()}
 function legend(){
  const b=brk(ind),P=PAL[sc(ind).pal],u=sc(ind).u=="%"?"%":"";let h="<b>"+INDS[nivel].find(x=>x[0]==ind)[1]+"</b><br>";
  for(let i=0;i<P.length;i++){const a=i==0?null:b[i-1],z=i<b.length?b[i]:null;h+="<i style='background:"+P[i]+"'></i>"+(a==null?"< "+fb(z,ind):z==null?"≥ "+fb(a,ind):fb(a,ind)+" – "+fb(z,ind))+u+"<br>"}
- h+="<i style='background:#ccc'></i>sin dato";document.getElementById("leg").innerHTML=h;
+ h+="<i style='background:#c4c4c4'></i>"+(corte==null?"sin dato":"fuera del filtro o sin dato");document.getElementById("leg").innerHTML=h;
 }
 function ranking(){
- const r=DATA[nivel].features.map(f=>f.properties).filter(p=>p[ind]!=null).sort((a,b)=>b[ind]-a[ind]).slice(0,10);
- document.getElementById("top").innerHTML="<h2>10 con mayor valor</h2><ol>"+r.map(p=>"<li>"+p.nombre+" — "+fmt(p[ind])+"</li>").join("")+"</ol>";
+ const todos=DATA[nivel].features.map(f=>f.properties),asc=corte!=null&&document.getElementById("fdir").value=="menos";
+ const sel=todos.filter(p=>p[ind]!=null&&pasa(p[ind])).sort((a,b)=>asc?a[ind]-b[ind]:b[ind]-a[ind]);
+ const titulo=corte==null?"10 con mayor valor":sel.length.toLocaleString("es-PE")+" de "+todos.length.toLocaleString("es-PE")+" "+UNI[nivel]+" con "+fmt(corte)+(asc?" o menos":" o más");
+ document.getElementById("cuenta").textContent=corte==null?"":titulo;
+ const t=document.getElementById("top");t.scrollTop=0;
+ t.innerHTML="<h2>"+titulo+"</h2><ol>"+(corte==null?sel.slice(0,10):sel).map(p=>"<li>"+p.nombre+" — "+fmt(p[ind])+"</li>").join("")+"</ol>";
 }
 function fillInd(){
  const s=document.getElementById("ind");s.innerHTML=INDS[nivel].map(x=>"<option value='"+x[0]+"'>"+x[1]+"</option>").join("");
  ind=INDS[nivel][0][0];s.value=ind;
 }
-document.getElementById("nivel").onchange=e=>{nivel=e.target.value;fillInd();draw()};
-document.getElementById("ind").onchange=e=>{ind=e.target.value;draw()};
+document.getElementById("nivel").onchange=e=>{const u=sc(ind).u;nivel=e.target.value;fillInd();if(sc(ind).u!=u)filtrar0();draw()};
+document.getElementById("ind").onchange=e=>{const u=sc(ind).u;ind=e.target.value;if(sc(ind).u!=u)filtrar0();draw()};
+function filtrar0(){corte=null;document.getElementById("fval").value=""}
+document.getElementById("fval").oninput=e=>{const v=parseFloat(e.target.value);corte=isNaN(v)?null:v;if(layer)layer.setStyle(layer.options.style);chips();legend();ranking()};
+document.getElementById("fdir").onchange=()=>filtrar(corte);
+document.getElementById("fquitar").onclick=()=>filtrar(null);
 fillInd();draw();
 </script></body></html>
