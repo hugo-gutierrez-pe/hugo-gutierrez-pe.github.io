@@ -42,11 +42,13 @@ tbody tr[onclick]:hover{background:var(--sunk)}
 tbody tr[onclick]:hover{background:var(--sunk)}
 tbody tr[onclick]:hover td{color:var(--ink)}
 </style>
+<link href="https://hgfincorp.com/valora-demo/indice.html" rel="canonical"/>
+<link href="movil.css" rel="stylesheet"/>
 </head>
 <body>
 <div style="min-height:100vh">
-<div style="position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px">
-<div style="display:flex;align-items:center;gap:18px">
+<div class="v-hdr" style="position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px">
+<div class="v-hdr-left" style="display:flex;align-items:center;gap:18px">
 <a href="index.html" style="display:flex;align-items:baseline;gap:7px;text-decoration:none">
 <span style="font-family:'Source Serif 4',Georgia,serif;font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--ink)">Valora</span>
 <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Terminal EEFF</span>
@@ -56,12 +58,12 @@ tbody tr[onclick]:hover td{color:var(--ink)}
 <a href="rentabilidad.html" style="height:28px;padding:0 11px;border-radius:5px;display:flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink3);text-decoration:none">Rentabilidad · 54 emisores</a>
 <a href="comparar.html" style="height:28px;padding:0 11px;border-radius:5px;display:flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink3);text-decoration:none">Comparar</a>
 </div>
-<div style="display:flex;align-items:center;gap:14px">
+<div class="v-hdr-right" style="display:flex;align-items:center;gap:14px">
 <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--ink3)">SMV PERÚ · 2018,2020–2025 · AUDITADO</span>
 <button id="themeBtn" onclick="toggleTheme()" style="display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;background:var(--sunk);border:1px solid var(--line);border-radius:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--ink2);cursor:pointer">OSCURO</button>
 </div>
 </div>
-<div style="max-width:1260px;margin:0 auto;padding:38px 32px 80px">
+<div class="v-page" style="max-width:1260px;margin:0 auto;padding:38px 32px 80px">
 <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:9px">Índice de emisores · SMV Perú</div>
 <h1 style="font-family:'Source Serif 4',Georgia,serif;font-size:31px;line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:0 0 10px">Diecisiete emisores — índice MSCI nuam Peru Select, serie histórica 2018–2025</h1>
 <p style="font-size:13.5px;line-height:1.6;color:var(--ink2);max-width:74ch;margin:0 0 8px">Cobertura completa del índice MSCI nuam Peru Select (17 constituyentes, rebalanceo jun-2026). Cada fila abre el tearsheet del emisor con 4 vistas: EEFF (histórico + CAGR), análisis vertical (common size), ratios financieros por año y memoria anual (solo Alicorp por ahora). Cifras de la tabla: último año disponible por emisor.</p>
@@ -255,7 +257,7 @@ tbody tr[onclick]:hover td{color:var(--ink)}
 
 </tr></tbody>
 </table></div>
-<div style="margin-top:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--line)">
+<div class="v-kpis" style="margin-top:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--line)">
 <div style="padding:13px 14px 13px 0;border-right:1px solid var(--line2)"><div class="mono" style="font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)">Emisores</div><div class="mono" style="font-size:18px;margin-top:5px">17</div></div>
 <div style="padding:13px 14px;border-right:1px solid var(--line2)"><div class="mono" style="font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)">Años por emisor</div><div class="mono" style="font-size:18px;margin-top:5px">hasta 9</div></div>
 <div style="padding:13px 14px;border-right:1px solid var(--line2)"><div class="mono" style="font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)">Tearsheets construidos</div><div class="mono" style="font-size:18px;margin-top:5px;color:var(--pos)">17 / 17</div></div>
