@@ -36,7 +36,6 @@
   #tableWrap table{width:auto!important;min-width:100%!important}
   #tableWrap th{white-space:normal!important;min-width:96px}
   #tableWrap tr:not(.grouprow)>:first-child{position:sticky;left:0;z-index:1;background:var(--bg);min-width:112px;max-width:128px}
-  .table-scroll thead th{top:0!important}
   .method-grid{grid-template-columns:1fr!important}
   .method-col+.method-col{border-left:none!important;border-top:1px solid var(--line2)}
   .stage{padding-left:16px!important;padding-right:16px!important}
