@@ -126,6 +126,36 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://hgfincorp.com/valora-demo/backus-2024.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://hgfincorp.com/valora-demo/luz-del-sur-2024.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://hgfincorp.com/valora-demo/aceros-arequipa-2024.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://hgfincorp.com/valora-demo/scotiabank-2024.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://hgfincorp.com/valora-demo/shougang-2024.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://hgfincorp.com/valora-demo/poderosa-2024.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://hgfincorp.com/Bloomberg/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
