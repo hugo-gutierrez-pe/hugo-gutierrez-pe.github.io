@@ -27,6 +27,14 @@ html,body{margin:0;height:100%;font:14px system-ui,sans-serif;color:#1c1c1c}
 #volver{display:block;font-size:12px;margin-bottom:4px;color:#1a56db;text-decoration:none}
 #opc{display:none}
 #cuenta{font-size:12px;font-weight:600;margin-top:4px}
+#pista{font-size:11px;color:#555;margin-top:6px}
+#pir{display:none;top:10px;right:10px;width:320px;max-height:calc(100% - 50px);overflow:auto;font-size:12px}
+#pir h2{font-size:14px;margin:0 24px 2px 0}
+#pir svg{display:block;width:100%;height:auto;margin-top:4px;font:10px system-ui,sans-serif}
+#pcerrar{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;cursor:pointer;color:#555}
+#pir i{display:inline-block;width:2px;height:10px;background:#1c1c1c;margin:0 4px 0 2px;vertical-align:middle}
+body.pir #top,body.pir #nota{display:none}
+body.pir #pir{display:block}
 @media(max-width:700px){#top,#nota{display:none}
 #ctl{left:8px;right:8px;max-width:none;top:8px;padding:8px 10px}
 #ctl label{margin:3px 0 1px}
@@ -34,7 +42,9 @@ html,body{margin:0;height:100%;font:14px system-ui,sans-serif;color:#1c1c1c}
 #opc{display:block;margin-top:6px;border:0;background:none;padding:0;color:#1a56db;font:12px system-ui,sans-serif}
 #refs{display:none}#ctl.abierto #refs{display:block}
 #leg{font-size:10px;padding:6px 8px;bottom:18px;left:8px}#leg i{width:12px;height:9px}
-.ciu2{display:none}}
+.ciu2{display:none}
+#pir{top:auto;bottom:18px;left:8px;right:8px;width:auto;max-height:55%}
+body.pir #leg{display:none}}
 </style></head><body>
 <div id="map"></div>
 <div class="panel" id="ctl">
@@ -51,6 +61,7 @@ html,body{margin:0;height:100%;font:14px system-ui,sans-serif;color:#1c1c1c}
 <label for="fval">Mostrar solo</label>
 <select id="fval"></select>
 <div id="cuenta" aria-live="polite"></div>
+<div id="pista">Haz clic en un lugar para ver su pirámide de población.</div>
 <button id="opc" type="button" aria-expanded="false">Capas de referencia ▾</button>
 <div id="refs">
 <label>Referencias</label>
@@ -62,6 +73,7 @@ html,body{margin:0;height:100%;font:14px system-ui,sans-serif;color:#1c1c1c}
 </div>
 </div>
 <div class="panel" id="top"><select id="orden" aria-label="Orden de la lista"><option value="mayor">10 con mayor valor</option><option value="menor">10 con menor valor</option><option value="pob">10 con mayor población</option></select><ol id="lista"></ol></div>
+<div class="panel" id="pir" aria-live="polite"><button id="pcerrar" type="button" aria-label="Cerrar pirámide">×</button><div id="pcont"></div></div>
 <div class="panel" id="leg"></div>
 <div class="panel" id="nota"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -120,11 +132,12 @@ async function draw(){
   style:f=>({fillColor:pasa(f.properties[ind])?col(f.properties[ind],ind):menos?"#8f8f8f":"#c4c4c4",fillOpacity:.85,color:"#fff",weight:nivel=="dist"?.2:nivel=="prov"?.5:1}),
   onEachFeature:(f,l)=>{
    const p=f.properties;let t="<b>"+p.nombre+"</b><br>"+INDS[nivel].find(x=>x[0]==ind)[1]+": <b>"+fmt(p[ind])+"</b>";
-   if(nivel=="dist")t+="<br>IC 95%: "+p.conf_95_inf+"% – "+p.conf_95_sup+"%<br>Pob. 2020: "+(p.pob_2020?Math.round(p.pob_2020).toLocaleString("es-PE"):"s/d");
-   if(nivel=="prov")t+="<br>Pob. 2020: "+(p.pob_2020?Math.round(p.pob_2020).toLocaleString("es-PE"):"s/d");
+   if(nivel=="dist")t+="<br>IC 95%: "+p.conf_95_inf+"% – "+p.conf_95_sup+"%<br>Población 2025: "+(p.pob_2025?Math.round(p.pob_2025).toLocaleString("es-PE"):"s/d");
+   if(nivel=="prov")t+="<br>Población 2025: "+(p.pob_2025?Math.round(p.pob_2025).toLocaleString("es-PE"):"s/d");
    l.bindTooltip(t,{sticky:true});
    l.on("mouseover",()=>l.setStyle({weight:2,color:"#222"}));
    l.on("mouseout",()=>layer.resetStyle(l));
+   l.on("click",()=>piramide(p));
   }}).addTo(map);
  opciones();legend();ranking();document.getElementById("nota").textContent=NOTAS[nivel];
 }
@@ -140,9 +153,9 @@ function legend(){
 }
 function ranking(){
  const todos=DATA[nivel].features.map(f=>f.properties),orden=document.getElementById("orden").value;
- const sel=todos.filter(p=>p[ind]!=null&&pasa(p[ind])).sort((a,b)=>orden=="pob"?(b.pob_2020||0)-(a.pob_2020||0):orden=="menor"?a[ind]-b[ind]:b[ind]-a[ind]);
+ const sel=todos.filter(p=>p[ind]!=null&&pasa(p[ind])).sort((a,b)=>orden=="pob"?(b.pob_2025||0)-(a.pob_2025||0):orden=="menor"?a[ind]-b[ind]:b[ind]-a[ind]);
  document.getElementById("cuenta").textContent=corte==null?"":sel.length.toLocaleString("es-PE")+" de "+todos.length.toLocaleString("es-PE")+" "+UNI[nivel]+" con "+fmt(corte)+(menos?" o menos":" o más");
- document.getElementById("lista").innerHTML=sel.slice(0,10).map(p=>"<li>"+p.nombre+" — "+(orden=="pob"?(p.pob_2020?Math.round(p.pob_2020).toLocaleString("es-PE")+" hab. · ":"s/d · "):"")+fmt(p[ind])+"</li>").join("");
+ document.getElementById("lista").innerHTML=sel.slice(0,10).map(p=>"<li>"+p.nombre+" — "+(orden=="pob"?(p.pob_2025?Math.round(p.pob_2025).toLocaleString("es-PE")+" hab. · ":"s/d · "):"")+fmt(p[ind])+"</li>").join("");
 }
 function fillInd(){
  const s=document.getElementById("ind");s.innerHTML=INDS[nivel].map(x=>"<option value='"+x[0]+"'>"+x[1]+"</option>").join("");
@@ -153,5 +166,33 @@ document.getElementById("ind").onchange=e=>{const u=sc(ind).u;ind=e.target.value
 function filtrar0(){corte=null}
 document.getElementById("orden").onchange=()=>ranking();
 document.getElementById("fval").onchange=e=>{const[k,v]=e.target.value.split(":");menos=k=="menos";corte=v===undefined?null:+v;if(layer)layer.setStyle(layer.options.style);legend();ranking()};
+const EDADES=["0-4","5-9","10-14","15-19","20-24","25-29","30-34","35-39","40-44","45-49","50-54","55-59","60-64","65-69","70-74","75-79","80-84","85+"];
+let pedido=0;
+function cerrarPir(){pedido++;document.body.classList.remove("pir")}
+async function piramide(p){
+ const n=nivel,yo=++pedido,c=document.getElementById("pcont");
+ document.body.classList.add("pir");c.innerHTML="Cargando…";
+ try{await cargar("edades")}catch(e){if(yo==pedido)c.textContent="No se pudo cargar la pirámide.";return}
+ if(yo!=pedido)return;
+ const v=DATA.edades[n][p[n=="dist"?"ubigeo":n]],pais=DATA.edades.pais;
+ if(!v){c.innerHTML="<h2>"+p.nombre+"</h2>Sin datos del Censo 2025.";return}
+ const suma=a=>a.reduce((x,y)=>x+y,0),T=suma(v),TP=suma(pais),N=EDADES.length;
+ const pc=v.map(x=>100*x/T),pp=pais.map(x=>100*x/TP),max=Math.ceil(Math.max(...pc,...pp));
+ const W=300,C=40,L=(W-C)/2,H=13,num=x=>x.toLocaleString("es-PE");
+ let g="<text x='"+L+"' y='10' text-anchor='end' font-weight='700'>Hombres</text><text x='"+(L+C)+"' y='10' font-weight='700'>Mujeres</text>";
+ for(let i=0;i<N;i++){
+  const y=16+(N-1-i)*H;
+  [0,N].forEach((o,s)=>{
+   const w=pc[o+i]/max*L,r=pp[o+i]/max*L,x=s?L+C:L-w,xr=s?L+C+r:L-r;
+   g+="<g><title>"+EDADES[i]+" años, "+(s?"mujeres":"hombres")+": "+num(v[o+i])+" ("+pc[o+i].toFixed(1)+"%). Perú: "+pp[o+i].toFixed(1)+"%</title><rect x='"+(s?L+C:0)+"' y='"+y+"' width='"+L+"' height='"+H+"' fill='transparent'/><rect x='"+x+"' y='"+(y+1)+"' width='"+w+"' height='"+(H-2)+"' fill='"+(s?"#eb6834":"#2a78d6")+"'/><rect x='"+(xr-1)+"' y='"+y+"' width='2' height='"+H+"' fill='#1c1c1c'/></g>";
+  });
+  g+="<text x='"+(W/2)+"' y='"+(y+10)+"' text-anchor='middle'>"+EDADES[i]+"</text>";
+ }
+ const base=16+N*H+11;
+ g+="<text x='0' y='"+base+"'>"+max+"%</text><text x='"+L+"' y='"+base+"' text-anchor='end'>0</text><text x='"+(L+C)+"' y='"+base+"'>0</text><text x='"+W+"' y='"+base+"' text-anchor='end'>"+max+"%</text>";
+ c.innerHTML="<h2>"+p.nombre+"</h2>"+num(T)+" habitantes (Censo 2025)<svg viewBox='0 0 "+W+" "+(base+4)+"' role='img' aria-label='Pirámide de población de "+p.nombre+"'>"+g+"</svg><div><i></i>Línea negra: promedio del Perú. Barras en % de la población del lugar.</div>";
+}
+document.getElementById("pcerrar").onclick=cerrarPir;
+document.getElementById("nivel").addEventListener("change",cerrarPir);
 fillInd();draw();
 </script></body></html>
