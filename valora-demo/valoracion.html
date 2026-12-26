@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valorización interactiva | Valora</title>
+<meta name="description" content="Valorización por FCFF, FCFE y dividendos de emisores de la SMV, con supuestos editables. Mock de demostración.">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;-webkit-font-smoothing:antialiased;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12.5px;
+  --bg:#EFEFEC;--paper:#FFF;--sunk:#F7F7F4;--ink:#15171B;--ink2:#4B5158;--ink3:#737981;
+  --line:rgba(21,23,27,.115);--line2:rgba(21,23,27,.06);--rule:rgba(21,23,27,.55);
+  --accent:#1C4E86;--soft:rgba(28,78,134,.09);--pos:#0E7A52;--neg:#A93226;--warn:#8A6410;
+  background:var(--bg);color:var(--ink)}
+body[data-theme="dark"]{--bg:#0A0B0D;--paper:#121417;--sunk:#171A1E;--ink:#E9EAEC;--ink2:#A2A8B0;--ink3:#858C95;
+  --line:rgba(255,255,255,.115);--line2:rgba(255,255,255,.055);--rule:rgba(255,255,255,.45);
+  --accent:#6FA6DF;--soft:rgba(111,166,223,.14);--pos:#3FB07C;--neg:#E0705F;--warn:#C99A3C}
+a{color:var(--accent);text-decoration:none}
+.mono,td.n,th.n,input{font-family:'IBM Plex Mono',monospace}
+header{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 20px;height:52px}
+header .marca{font-family:'Source Serif 4',Georgia,serif;font-size:17px;font-weight:600;color:var(--ink)}
+header nav{display:flex;gap:14px;flex:1}
+button,.btn{font:inherit;font-size:11.5px;height:29px;padding:0 12px;display:inline-flex;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:5px;color:var(--ink2);cursor:pointer}
+.titulo{padding:22px 24px 0}
+.sobre{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+h1{font-family:'Source Serif 4',Georgia,serif;font-size:28px;line-height:1.1;margin:6px 0 4px}
+h2{font-size:13px;margin:0;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.acciones{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:318px minmax(0,1fr);gap:24px;padding:18px 24px 56px;align-items:start}
+aside{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 14px 6px;position:sticky;top:66px;max-height:calc(100vh - 80px);overflow:auto}
+aside h3{font-size:11px;margin:16px 0 4px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}
+.campo{display:grid;grid-template-columns:1fr 104px;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line2)}
+.campo label{color:var(--ink2);cursor:pointer}
+.campo input{width:100%;text-align:right;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--sunk);color:var(--accent)}
+.campo.cambiado input{background:var(--soft);border-color:var(--accent);font-weight:600}
+.campo output{text-align:right;padding-right:7px}
+.nota{grid-column:1/-1;font-size:11px;color:var(--ink3);display:none}
+.campo.abierto .nota{display:block}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+.card .v{font-family:'IBM Plex Mono',monospace;font-size:25px;font-weight:600;margin:6px 0 2px}
+.card .d{color:var(--ink3);font-size:11.5px;min-height:16px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+section{margin-top:26px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:11.5px}
+th,td{padding:6px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th{font-size:10px;color:var(--ink3);font-weight:500;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+tr.total td{font-weight:600;border-top:1px solid var(--line)}
+td.base{background:var(--soft);font-weight:600}
+.resumen{max-width:460px}
+.tabs{display:flex;gap:4px;margin:8px 0}
+.tabs button[aria-pressed="true"]{background:var(--sunk);color:var(--ink);font-weight:600;border-color:var(--accent)}
+.aviso{color:var(--ink3);font-size:11px;margin-top:30px;max-width:720px;line-height:1.5}
+@media (max-width:860px){
+  .grid{grid-template-columns:minmax(0,1fr);padding:14px 14px 40px}
+  aside{position:static;max-height:none;order:2}
+  main{order:1}
+  .cards{grid-template-columns:1fr}
+  .titulo{padding:18px 14px 0}
+  header{padding:0 14px;gap:10px}
+  h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="marca" href="index.html">Valora</a>
+  <nav><a href="indice.html">Índice</a></nav>
+  <button id="tema" type="button">Oscuro</button>
+</header>
+<div class="titulo">
+  <div class="sobre">Valorización interactiva</div>
+  <h1 id="nombre">Cargando…</h1>
+  <div id="moneda" class="mono" style="font-size:11px;color:var(--ink2)"></div>
+  <div class="acciones">
+    <a class="btn" id="ficha" href="indice.html">← Ficha</a>
+    <a class="btn" id="excel" download href="#">⇩ Modelo Excel</a>
+    <button type="button" id="reset" disabled>Restablecer supuestos</button>
+  </div>
+</div>
+<div class="grid">
+  <aside id="supuestos" aria-label="Supuestos"></aside>
+  <main>
+    <div class="cards" id="cards" aria-live="polite"></div>
+    <section id="sens"></section>
+    <div id="flujos"></div>
+    <p class="aviso">Ejercicio académico de demostración, no es una recomendación de inversión. Los resultados usan las mismas fórmulas del modelo Excel y cambian solo en tu navegador.</p>
+  </main>
+</div>
+<script src="motor.js"></script>
+<script src="valoracion.js"></script>
+</body>
+</html>
