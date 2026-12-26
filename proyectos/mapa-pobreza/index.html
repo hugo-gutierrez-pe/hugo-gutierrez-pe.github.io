@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;font:14px system-ui,sans-serif;color:#1c1c1c}
 </div>
 </div>
 </div>
-<div class="panel" id="top"><select id="orden" aria-label="Orden de la lista"><option value="mayor">10 con mayor valor</option><option value="menor">10 con menor valor</option></select><ol id="lista"></ol></div>
+<div class="panel" id="top"><select id="orden" aria-label="Orden de la lista"><option value="mayor">10 con mayor valor</option><option value="menor">10 con menor valor</option><option value="pob">10 con mayor población</option></select><ol id="lista"></ol></div>
 <div class="panel" id="leg"></div>
 <div class="panel" id="nota"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -117,7 +117,7 @@ async function draw(){
  if(layer)map.removeLayer(layer);
  const d=DATA[nivel];
  layer=L.geoJSON(d,{
-  style:f=>({fillColor:pasa(f.properties[ind])?col(f.properties[ind],ind):"#c4c4c4",fillOpacity:.85,color:"#fff",weight:nivel=="dist"?.2:nivel=="prov"?.5:1}),
+  style:f=>({fillColor:pasa(f.properties[ind])?col(f.properties[ind],ind):menos?"#8f8f8f":"#c4c4c4",fillOpacity:.85,color:"#fff",weight:nivel=="dist"?.2:nivel=="prov"?.5:1}),
   onEachFeature:(f,l)=>{
    const p=f.properties;let t="<b>"+p.nombre+"</b><br>"+INDS[nivel].find(x=>x[0]==ind)[1]+": <b>"+fmt(p[ind])+"</b>";
    if(nivel=="dist")t+="<br>IC 95%: "+p.conf_95_inf+"% – "+p.conf_95_sup+"%<br>Pob. 2020: "+(p.pob_2020?Math.round(p.pob_2020).toLocaleString("es-PE"):"s/d");
@@ -129,20 +129,20 @@ async function draw(){
  opciones();legend();ranking();document.getElementById("nota").textContent=NOTAS[nivel];
 }
 const UNI={dep:"departamentos",prov:"provincias",dist:"distritos"};
-let corte=null;
+let corte=null,menos=false;
 const red=v=>{const u=sc(ind).u;return +v.toFixed(u=="S/"?0:u=="%"?1:3)};
-function pasa(v){if(corte==null)return true;if(v==null)return false;return red(v)>=corte}
-function opciones(){document.getElementById("fval").innerHTML="<option value=''>Todo</option>"+brk(ind).map(b=>"<option value='"+b+"'>"+(sc(ind).u=="%"?b+"%":sc(ind).u=="S/"?"S/ "+b.toLocaleString("es-PE"):b.toFixed(2))+" o más</option>").join("");document.getElementById("fval").value=corte==null?"":corte}
+function pasa(v){if(corte==null)return true;if(v==null)return false;return menos?red(v)<=corte:red(v)>=corte}
+function opciones(){const g=(k,t)=>"<optgroup label='"+t+"'>"+brk(ind).map(b=>"<option value='"+k+":"+b+"'>"+(sc(ind).u=="%"?b+"%":sc(ind).u=="S/"?"S/ "+b.toLocaleString("es-PE"):b.toFixed(2))+" "+t.toLowerCase()+"</option>").join("")+"</optgroup>";document.getElementById("fval").innerHTML="<option value=''>Todo</option>"+g("mas","O más")+g("menos","O menos");document.getElementById("fval").value=corte==null?"":(menos?"menos:":"mas:")+corte}
 function legend(){
  const b=brk(ind),P=PAL[sc(ind).pal],u=sc(ind).u=="%"?"%":"";let h="<b>"+INDS[nivel].find(x=>x[0]==ind)[1]+"</b><br>";
  for(let i=0;i<P.length;i++){const a=i==0?null:b[i-1],z=i<b.length?b[i]:null;h+="<i style='background:"+P[i]+"'></i>"+(a==null?"< "+fb(z,ind):z==null?"≥ "+fb(a,ind):fb(a,ind)+" – "+fb(z,ind))+u+"<br>"}
- h+="<i style='background:#c4c4c4'></i>"+(corte==null?"sin dato":"fuera del filtro o sin dato");document.getElementById("leg").innerHTML=h;
+ h+="<i style='background:"+(corte!=null&&menos?"#8f8f8f":"#c4c4c4")+"'></i>"+(corte==null?"sin dato":"fuera del filtro o sin dato");document.getElementById("leg").innerHTML=h;
 }
 function ranking(){
- const todos=DATA[nivel].features.map(f=>f.properties),menor=document.getElementById("orden").value=="menor";
- const sel=todos.filter(p=>p[ind]!=null&&pasa(p[ind])).sort((a,b)=>menor?a[ind]-b[ind]:b[ind]-a[ind]);
- document.getElementById("cuenta").textContent=corte==null?"":sel.length.toLocaleString("es-PE")+" de "+todos.length.toLocaleString("es-PE")+" "+UNI[nivel]+" con "+fmt(corte)+" o más";
- document.getElementById("lista").innerHTML=sel.slice(0,10).map(p=>"<li>"+p.nombre+" — "+fmt(p[ind])+"</li>").join("");
+ const todos=DATA[nivel].features.map(f=>f.properties),orden=document.getElementById("orden").value;
+ const sel=todos.filter(p=>p[ind]!=null&&pasa(p[ind])).sort((a,b)=>orden=="pob"?(b.pob_2020||0)-(a.pob_2020||0):orden=="menor"?a[ind]-b[ind]:b[ind]-a[ind]);
+ document.getElementById("cuenta").textContent=corte==null?"":sel.length.toLocaleString("es-PE")+" de "+todos.length.toLocaleString("es-PE")+" "+UNI[nivel]+" con "+fmt(corte)+(menos?" o menos":" o más");
+ document.getElementById("lista").innerHTML=sel.slice(0,10).map(p=>"<li>"+p.nombre+" — "+(orden=="pob"?(p.pob_2020?Math.round(p.pob_2020).toLocaleString("es-PE")+" hab. · ":"s/d · "):"")+fmt(p[ind])+"</li>").join("");
 }
 function fillInd(){
  const s=document.getElementById("ind");s.innerHTML=INDS[nivel].map(x=>"<option value='"+x[0]+"'>"+x[1]+"</option>").join("");
@@ -152,6 +152,6 @@ document.getElementById("nivel").onchange=e=>{const u=sc(ind).u;nivel=e.target.v
 document.getElementById("ind").onchange=e=>{const u=sc(ind).u;ind=e.target.value;if(sc(ind).u!=u)filtrar0();draw()};
 function filtrar0(){corte=null}
 document.getElementById("orden").onchange=()=>ranking();
-document.getElementById("fval").onchange=e=>{corte=e.target.value===""?null:+e.target.value;if(layer)layer.setStyle(layer.options.style);legend();ranking()};
+document.getElementById("fval").onchange=e=>{const[k,v]=e.target.value.split(":");menos=k=="menos";corte=v===undefined?null:+v;if(layer)layer.setStyle(layer.options.style);legend();ranking()};
 fillInd();draw();
 </script></body></html>
