@@ -1,4 +1,23 @@
 (async function () {
+  const panelTab = document.getElementById("tab-valor");
+  if (!panelTab) return;
+  const slug = panelTab.dataset.emisor;
+  panelTab.innerHTML = `
+    <div class="barra"><span id="moneda" class="mono">Cargando…</span><button type="button" id="reset" disabled>Restablecer supuestos</button></div>
+    <div class="grid">
+      <aside id="supuestos" aria-label="Supuestos"></aside>
+      <div>
+        <div class="cards" id="cards" aria-live="polite"></div>
+        <section id="sens"></section>
+        <div id="flujos"></div>
+        <p class="aviso">Ejercicio académico de demostración, no es una recomendación de inversión. Los resultados usan las mismas fórmulas del modelo Excel y cambian solo en tu navegador.</p>
+      </div>
+    </div>`;
+  if (location.hash === "#valorizacion") {
+    const abrir = () => showTab("valor");
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", abrir);
+    else abrir();
+  }
   const $ = id => document.getElementById(id);
   const el = (tag, attrs = {}, ...hijos) => {
     const n = Object.assign(document.createElement(tag), attrs);
@@ -6,20 +25,13 @@
     return n;
   };
 
-  const tema = () => document.body.dataset.theme === "dark";
-  const pintarTema = t => { document.body.dataset.theme = t; $("tema").textContent = t === "dark" ? "Claro" : "Oscuro"; };
-  pintarTema(localStorage.getItem("valora-theme") || "light");
-  $("tema").onclick = () => { const t = tema() ? "light" : "dark"; localStorage.setItem("valora-theme", t); pintarTema(t); };
-
-  const slug = new URLSearchParams(location.search).get("e") || "";
   let hojas;
   try {
-    if (!/^[a-z0-9-]+$/.test(slug)) throw new Error();
     const r = await fetch(`data/modelos/${slug}.json`, { cache: "no-cache" });
     if (!r.ok) throw new Error();
     hojas = await r.json();
   } catch {
-    $("nombre").textContent = "No hay modelo de valorización para este emisor";
+    $("moneda").textContent = "No se pudo cargar el modelo de valorización";
     return;
   }
 
@@ -46,12 +58,7 @@
   ];
   for (const m of METODOS) m.fila = filas.find(r => String(val["A" + r]).startsWith(m.id + " ("));
 
-  const titulo = sh => String(sh.A1).split("—").slice(1).join("—").trim();
-  $("nombre").textContent = titulo(val);
-  document.title = `${titulo(val)} — Valorización interactiva | Valora`;
   $("moneda").textContent = String(val.A2).split(".")[0];
-  $("ficha").href = `${slug}-2024.html`;
-  $("excel").href = `modelos/${slug}-modelo.xlsx`;
   const unidad = /Dólares/.test(val.A2) ? "US$" : "S/";
 
   const nf = (v, d) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });

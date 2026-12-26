@@ -41,6 +41,7 @@ tbody tr[onclick]:hover{background:var(--sunk)}
 </style>
 <link href="https://hgfincorp.com/valora-demo/volcan-2024.html" rel="canonical"/>
 <link href="movil.css" rel="stylesheet"/>
+<link href="valoracion.css" rel="stylesheet"/>
 </head>
 <body>
 <div class="v-root" style="min-height:100vh;min-width:1280px">
@@ -99,16 +100,13 @@ tbody tr[onclick]:hover{background:var(--sunk)}
 <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2);letter-spacing:.02em">SERIE 2018–2025 · CONSOLIDADO · USD — US$ (000) · NIIF</div>
 </div>
 <div style="display:flex;gap:6px;flex:none;padding-top:18px">
-<a href="valoracion.html?e=volcan" style="display:flex;align-items:center;gap:6px;height:29px;padding:0 12px;background:var(--paper);border:1px solid var(--accent);border-radius:5px;font-family:'IBM Plex Sans',sans-serif;font-size:11.5px;color:var(--accent);cursor:pointer;text-decoration:none">
-Valorización interactiva
-</a>
 <a download="" href="modelos/volcan-modelo.xlsx" style="display:flex;align-items:center;gap:6px;height:29px;padding:0 12px;background:var(--paper);border:1px solid var(--line);border-radius:5px;font-family:'IBM Plex Sans',sans-serif;font-size:11.5px;color:var(--ink2);cursor:pointer;text-decoration:none">
 <i style="font-style:normal">⇩</i> Modelo Excel (FCFF/DDM)
             </a>
 </div>
 </div>
 </div>
-<div style="display:flex;gap:4px;margin:18px 32px 0;padding-bottom:2px"><button class="tabbtn" data-tab="eeff" onclick="showTab('eeff')">EEFF</button><button class="tabbtn" data-tab="cs" onclick="showTab('cs')">Common size</button><button class="tabbtn" data-tab="ratios" onclick="showTab('ratios')">Ratios</button><button class="tabbtn" data-tab="memoria" onclick="showTab('memoria')">Memoria</button></div>
+<div style="display:flex;gap:4px;margin:18px 32px 0;padding-bottom:2px"><button class="tabbtn" data-tab="eeff" onclick="showTab('eeff')">EEFF</button><button class="tabbtn" data-tab="cs" onclick="showTab('cs')">Common size</button><button class="tabbtn" data-tab="ratios" onclick="showTab('ratios')">Ratios</button><button class="tabbtn" data-tab="memoria" onclick="showTab('memoria')">Memoria</button><button class="tabbtn" data-tab="valor" onclick="showTab('valor')">Valorización</button></div>
 <div style="padding:6px 32px 0;max-width:1080px">
 <div class="tabpanel" id="tab-eeff"><section style="margin-top:26px"><div style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:6px;margin-bottom:2px">
 <h3 style="font-size:13px;font-weight:600;margin:0">Estado de resultados (EGP)</h3>
@@ -148,6 +146,7 @@ Valorización interactiva
 <div style="font-size:12.5px;color:var(--ink2);line-height:1.6">Por ahora solo <a href="alicorp-2024.html">Alicorp</a> tiene la memoria anual estructurada (accionistas, directorio, segmentos de venta, contexto de sector). El pipeline sigue en curso — ver <span class="mono" style="font-size:11px">PLAN.md</span> del repo valora-ai.</div>
 </div>
 </div>
+<div class="tabpanel" id="tab-valor" data-emisor="volcan"></div>
 </div>
 <div style="margin:34px 32px 0;padding-top:14px;border-top:1px solid var(--line);font-size:10.5px;line-height:1.6;color:var(--ink3);max-width:78ch">
         Mock estático para validación visual. Datos extraídos de los EEFF consolidados auditados publicados en la SMV (información pública), serie 2018–2025. CAGR calculado entre el primer y último año disponible. El procesamiento es automático y puede contener errores — no usar como fuente única para decisiones de inversión.
@@ -173,5 +172,7 @@ document.addEventListener('DOMContentLoaded', function(){
   showTab('eeff');
 });
 </script>
+<script src="motor.js"></script>
+<script src="valoracion.js"></script>
 </body>
 </html>
