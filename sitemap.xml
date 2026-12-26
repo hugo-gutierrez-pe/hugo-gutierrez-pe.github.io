@@ -956,6 +956,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://hgfincorp.com/proyectos/mapa-lima/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://hgfincorp.com/cursos/finanzas-corporativas-sp/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
