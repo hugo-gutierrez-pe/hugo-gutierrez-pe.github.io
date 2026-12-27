@@ -15,6 +15,12 @@
   #buscar { flex: 1 1 100%; padding: .45rem .6rem; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
   select, button { padding: .4rem .5rem; border: 1px solid #ccc; border-radius: 6px; background: white; font-size: .85rem; }
   button { background: #2c3e50; color: white; cursor: pointer; }
+  .botones button { background: transparent; border-color: rgba(255,255,255,.6); white-space: nowrap; }
+  .botones button[aria-pressed="true"] { background: rgba(0,0,0,.25); }
+  header { white-space: nowrap; }
+  @media (max-width: 420px) { header { font-size: .85rem; gap: .4rem; padding: .5rem .6rem; } .botones button { font-size: .75rem; padding: .35rem .45rem; } }
+  body.sin-filtros .controls { display: none; }
+  body.ampliado .controls, body.ampliado #estado, body.ampliado #lista, body.ampliado .aviso { display: none; }
   main { flex: 1; display: flex; min-height: 0; }
   #mapa { flex: 1; }
   #lista { width: 340px; overflow-y: auto; border-left: 1px solid #ddd; }
@@ -27,8 +33,10 @@
 </style>
 </head>
 <body>
-<p style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio, Diners ni BCP. Datos al 2026-12-27; confirma antes de ir. <a href="/proyectos/">Más proyectos</a></p>
-<header><strong>Descuentos cerca</strong><a href="tabla.html">Ver tabla</a></header>
+<p class="aviso" style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio, Diners ni BCP. Datos al 2026-12-27; confirma antes de ir. <a href="/proyectos/">Más proyectos</a> <button onclick="this.parentElement.remove();dispatchEvent(new Event(&quot;resize&quot;))" aria-label="Cerrar aviso" style="float:right;border:0;background:none;color:#666;font-size:15px;padding:0 4px;cursor:pointer">✕</button></p>
+<header><strong>Descuentos cerca</strong>
+  <span class="botones"><button id="verFiltros" aria-pressed="true">Filtros</button> <button id="verMapa" aria-pressed="false">⛶ Ampliar</button></span>
+  <a href="tabla.html">Ver tabla</a></header>
 <div class="controls">
   <input id="buscar" type="search" placeholder="Buscar un lugar por nombre…" aria-label="Buscar un lugar por nombre">
   <button id="gps">📍 Cerca de mí</button>
@@ -73,18 +81,31 @@ const dias = d => Object.keys(d.dias).filter(k => d.dias[k]);
 
 const google = s => [s.puntaje && `⭐ ${s.puntaje} (${s.resenas.toLocaleString('es-PE')} reseñas)`, s.precio && `${s.precio} por persona`, s.nota].filter(Boolean).map(esc).join(' · ');
 
-function ficha(p) {
-  const d = p.d;
-  const destino = encodeURIComponent(`${d.nombre}, ${p.s.direccion}, Perú`);
-  return `<strong>${esc(d.nombre)}</strong> · ${esc(d.descuento_raw)}<br>
-    ${esc(d.detalle)}<br>
-    ${dias(d).length < 7 ? '<strong>Solo: ' + dias(d).join(', ') + '</strong><br>' : ''}
-    ${google(p.s) ? google(p.s) + '<br>' : ''}
-    <span class="gris">${esc(d.membresia)}${d.niveles?.length ? ' · niveles ' + d.niveles.join(', ') : ''}${d.horario ? ' · ' + esc(d.horario) : ''}${d.tope_soles ? ' · tope S/' + esc(d.tope_soles) : ''}<br>
-    ${esc(p.s.direccion)}${p.s.precision === 'aproximada' ? ' (punto aproximado)' : ''}${p.s.ia ? ' (dirección hallada con IA)' : ''}</span><br>
-    <a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Google Maps</a> ·
-    <a href="https://waze.com/ul?q=${destino}&navigate=yes" target="_blank" rel="noopener">Waze</a> ·
+const oferta = d => `<strong>${esc(d.descuento_raw)}</strong> ${esc(d.membresia)}: ${esc(d.detalle)}
+    <span class="gris">${d.niveles?.length ? ' · niveles ' + d.niveles.join(', ') : ''}${d.horario ? ' · ' + esc(d.horario) : ''}${d.tope_soles ? ' · tope S/' + esc(d.tope_soles) : ''}${dias(d).length < 7 ? ' · solo ' + dias(d).join(', ') : ''}</span>
     <a href="${esc(d.url)}" target="_blank" rel="noopener">Condiciones</a>`;
+
+function ficha(l) {
+  const destino = encodeURIComponent(`${l.nombre}, ${l.s.direccion}, Perú`);
+  return `<strong>${esc(l.nombre)}</strong><br>
+    ${google(l.s) ? google(l.s) + '<br>' : ''}
+    <span class="gris">${esc(l.s.direccion)}${l.s.precision === 'aproximada' ? ' (punto aproximado)' : ''}${l.s.ia ? ' (dirección hallada con IA)' : ''}</span><br>
+    ${l.ofertas.map(oferta).join('<br>')}<br>
+    <a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Google Maps</a> ·
+    <a href="https://waze.com/ul?q=${destino}&navigate=yes" target="_blank" rel="noopener">Waze</a>`;
+}
+
+// un local por punto y nombre, con todas sus ofertas (la de mayor % primero)
+function agrupar(puntos) {
+  const locales = new Map();
+  puntos.sort((a, b) => (b.d.descuento_pct || 0) - (a.d.descuento_pct || 0)).forEach(p => {
+    const clave = `${llano(p.d.nombre).split(' ')[0]}@${p.s.lat.toFixed(4)},${p.s.lng.toFixed(4)}`;
+    if (!locales.has(clave)) locales.set(clave, { nombre: p.d.nombre, s: p.s, dist: p.dist, ofertas: [] });
+    const l = locales.get(clave);
+    if (p.s.puntaje) l.s = p.s;
+    if (!l.ofertas.includes(p.d)) l.ofertas.push(p.d);
+  });
+  return [...locales.values()];
 }
 
 function pintar(encuadrar) {
@@ -104,32 +125,34 @@ function pintar(encuadrar) {
 
   sinUbicar = ok.filter(d => !d.sedes.some(s => s.lat)).length;
   let puntos = ok.flatMap(d => d.sedes.filter(s => s.lat).map(s => ({ d, s, dist: yo ? km(yo, s) : null })));
-  puntos.sort((a, b) => yo ? a.dist - b.dist : (b.d.descuento_pct || 0) - (a.d.descuento_pct || 0));
+  const locales = agrupar(puntos);
+  if (yo) locales.sort((a, b) => a.dist - b.dist);
 
   capa.clearLayers();
-  const enPunto = Object.groupBy(puntos, p => `${p.s.lat},${p.s.lng}`);
-  puntos.forEach(p => {
-    p.marca = L.circleMarker([p.s.lat, p.s.lng], {
-      radius: 7, weight: 2, color: { 'Diners Club': '#1f5fa8', 'Qore BCP': '#e67e22' }[p.d.membresia] || '#c0392b',
-      fillOpacity: p.s.precision === 'exacta' ? .8 : .15,
-    }).bindPopup(() => [p, ...enPunto[`${p.s.lat},${p.s.lng}`].filter(o => o !== p)].map(ficha).join('<hr>'), { maxHeight: 260 }).addTo(capa);
+  const enPunto = Object.groupBy(locales, l => `${l.s.lat},${l.s.lng}`);
+  locales.forEach(l => {
+    l.marca = L.circleMarker([l.s.lat, l.s.lng], {
+      radius: 7, weight: 2, color: { 'Diners Club': '#1f5fa8', 'Qore BCP': '#e67e22' }[l.ofertas[0].membresia] || '#c0392b',
+      fillOpacity: l.s.precision === 'exacta' ? .8 : .15,
+    }).bindPopup(() => [l, ...enPunto[`${l.s.lat},${l.s.lng}`].filter(o => o !== l)].map(ficha).join('<hr>'), { maxHeight: 260 }).addTo(capa);
   });
 
-  const cercanos = puntos.slice(0, 60);
-  $('lista').innerHTML = cercanos.map((p, i) => `<div class="item" data-i="${i}">
-      <span class="pct">${esc(p.d.descuento_raw)}</span><strong>${esc(p.d.nombre)}</strong>
-      <div class="gris">${p.dist != null ? (p.s.precision === 'aproximada' ? '≈ ' : '') + p.dist.toFixed(1) + ' km · ' : ''}${esc(p.d.membresia)}${p.d.niveles?.length ? ' · niveles ' + p.d.niveles.join(', ') : ''}<br>${esc(p.s.direccion)}${google(p.s) ? '<br>' + google(p.s) : ''}</div></div>`).join('');
+  const cercanos = locales.slice(0, 60);
+  $('lista').innerHTML = cercanos.map((l, i) => `<div class="item" data-i="${i}">
+      <span class="pct">${esc(l.ofertas[0].descuento_raw)}</span><strong>${esc(l.nombre)}</strong>
+      <div class="gris">${l.dist != null ? (l.s.precision === 'aproximada' ? '≈ ' : '') + l.dist.toFixed(1) + ' km · ' : ''}${esc(l.s.direccion)}${google(l.s) ? '<br>' + google(l.s) : ''}<br>
+      ${[...new Set(l.ofertas.map(d => `${d.membresia}: ${d.descuento_raw}`))].map(esc).join(' · ')}</div></div>`).join('');
   [...$('lista').children].forEach(el => el.onclick = () => {
-    const p = cercanos[el.dataset.i];
-    mapa.setView([p.s.lat, p.s.lng], 17);
-    p.marca.openPopup();
+    const l = cercanos[el.dataset.i];
+    mapa.setView([l.s.lat, l.s.lng], 17);
+    l.marca.openPopup();
   });
 
-  if (q && encuadrar && puntos.length) {
-    mapa.fitBounds(L.latLngBounds(puntos.map(p => [p.s.lat, p.s.lng])), { padding: [30, 30], maxZoom: 16 });
+  if (q && encuadrar && locales.length) {
+    mapa.fitBounds(L.latLngBounds(locales.map(p => [p.s.lat, p.s.lng])), { padding: [30, 30], maxZoom: 16 });
   }
 
-  $('estado').textContent = q ? `${puntos.length} resultados en el mapa, en cualquier día y hora.${sinUbicar ? ` ${sinUbicar} sin ubicación: ver tabla.` : ''}` : `${puntos.length} locales en el mapa (${yo ? 'del más cercano al más lejano' : 'pulsa "Cerca de mí" o haz clic en el mapa para fijar tu posición'}). ${sinUbicar} beneficios sin ubicación: ver tabla.`;
+  $('estado').textContent = q ? `${locales.length} locales en el mapa, en cualquier día y hora.${sinUbicar ? ` ${sinUbicar} sin ubicación: ver tabla.` : ''}` : `${locales.length} locales en el mapa (${yo ? 'del más cercano al más lejano' : 'pulsa "Cerca de mí" o haz clic en el mapa para fijar tu posición'}). ${sinUbicar} beneficios sin ubicación: ver tabla.`;
   if (!q && encuadrar && yo && cercanos.length) {
     mapa.fitBounds(L.latLngBounds([[yo.lat, yo.lng], ...cercanos.slice(0, 8).map(p => [p.s.lat, p.s.lng])]), { padding: [30, 30], maxZoom: 16 });
   }
@@ -149,6 +172,24 @@ $('gps').onclick = () => {
     () => $('estado').textContent = 'No pude obtener tu ubicación. Haz clic en el mapa para fijarla a mano.',
     { enableHighAccuracy: true, timeout: 10000 });
 };
+function alternar(boton, clase, activo) {
+  document.body.classList.toggle(clase, activo);
+  $(boton).setAttribute('aria-pressed', boton === 'verFiltros' ? !activo : activo);
+  mapa.invalidateSize();
+}
+$('verFiltros').onclick = () => {
+  const ocultar = document.body.classList.contains('ampliado') ? false : !document.body.classList.contains('sin-filtros');
+  if (!ocultar) alternar('verMapa', 'ampliado', false), $('verMapa').textContent = '⛶ Ampliar';
+  alternar('verFiltros', 'sin-filtros', ocultar);
+};
+$('verMapa').onclick = () => {
+  const ampliar = !document.body.classList.contains('ampliado');
+  $('verMapa').textContent = ampliar ? '✕ Reducir' : '⛶ Ampliar';
+  alternar('verMapa', 'ampliado', ampliar);
+};
+// en celular los filtros empiezan ocultos para que se vea el mapa
+if (matchMedia('(max-width: 700px)').matches) alternar('verFiltros', 'sin-filtros', true);
+
 $('buscar').oninput = () => pintar($('buscar').value.trim().length > 2);
 mapa.on('click', e => fijar(e.latlng.lat, e.latlng.lng));
 $('nivel').value = localStorage.getItem('nivelQore') ?? '2';
