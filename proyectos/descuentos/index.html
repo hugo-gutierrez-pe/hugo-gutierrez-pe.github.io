@@ -192,8 +192,9 @@ function ficha(l) {
     <span class="gris">${esc(l.s.direccion)}${l.dist != null ? ' · ' + l.dist.toFixed(1) + ' km' : ''}${l.s.precision === 'aproximada' ? ' (punto aproximado)' : ''}${l.s.precision === 'distrito' ? ' (solo se sabe el distrito)' : ''}${l.s.ia ? ' (dirección hallada con IA)' : ''}</span>
     ${google(l.s) ? `<span class="gris">${google(l.s)}</span>` : ''}
     ${l.ofertas.map(d => oferta(d, enFicha.push(d) - 1)).join('')}
-    <div class="acciones"><a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Cómo llegar</a>
-    <a href="https://waze.com/ul?q=${destino}&navigate=yes" target="_blank" rel="noopener">Waze</a></div></article>`;
+    <div class="acciones"><a href="https://www.google.com/maps/dir/?api=1&destination=${destino}" target="_blank" rel="noopener">Cómo llegar</a>
+    <a href="https://waze.com/ul?q=${destino}&navigate=yes" target="_blank" rel="noopener">Waze</a>
+    <a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Maps</a></div></article>`;
 }
 
 const fila = (l, i) => `<button type="button" class="item" data-i="${i}">
