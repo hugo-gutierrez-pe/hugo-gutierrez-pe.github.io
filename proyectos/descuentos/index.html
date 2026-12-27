@@ -6,40 +6,85 @@
 <title>Descuentos cerca</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, sans-serif; color: #222; display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-  header { background: #c0392b; color: white; padding: .6rem .8rem; display: flex; gap: .8rem; align-items: center; justify-content: space-between; }
-  header a { color: white; font-size: .85rem; }
-  .controls { display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem .8rem; border-bottom: 1px solid #ddd; }
-  #buscar { flex: 1 1 100%; padding: .45rem .6rem; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
-  select, button { padding: .4rem .5rem; border: 1px solid #ccc; border-radius: 6px; background: white; font-size: .85rem; }
-  button { background: #2c3e50; color: white; cursor: pointer; }
-  .botones button { background: transparent; border-color: rgba(255,255,255,.6); white-space: nowrap; }
-  .botones button[aria-pressed="true"] { background: rgba(0,0,0,.25); }
-  header { white-space: nowrap; }
-  @media (max-width: 420px) { header { font-size: .85rem; gap: .4rem; padding: .5rem .6rem; } .botones button { font-size: .75rem; padding: .35rem .45rem; } }
+  :root { --tinta: #171a21; --gris: #565d6b; --linea: #e4e6ea; --club: #a12a1f; --diners: #1c4f91; --qore: #b85c00; }
+  body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--tinta); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+  #app { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--linea); }
+  h1 { font-size: 19px; white-space: nowrap; }
+  #buscar { width: 300px; height: 46px; padding: 0 16px; border: 1px solid #cfd3da; border-radius: 14px; font-family: inherit; font-size: 16px; background: #fff; color: var(--tinta); }
+  .chips { display: flex; gap: 8px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .chip, select { flex: none; height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #cfd3da; background: #fff; color: var(--tinta); font-family: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; display: flex; align-items: center; text-decoration: none; }
+  .chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  select { padding: 0 10px; }
   body.sin-filtros .controls { display: none; }
-  body.ampliado .controls, body.ampliado #estado, body.ampliado #lista, body.ampliado .aviso { display: none; }
   main { flex: 1; display: flex; min-height: 0; }
-  #mapa { flex: 1; }
-  #lista { width: 340px; overflow-y: auto; border-left: 1px solid #ddd; }
-  .item { padding: .6rem .8rem; border-bottom: 1px solid #eee; cursor: pointer; font-size: .85rem; }
-  .item:hover { background: #fef9f9; }
-  .pct { float: right; font-weight: 700; color: #c0392b; margin-left: .5rem; }
-  .gris { color: #777; font-size: .78rem; margin-top: .15rem; }
-  #estado { padding: .5rem .8rem; font-size: .78rem; color: #555; background: #f5f5f5; }
-  @media (max-width: 700px) { main { flex-direction: column; } #lista { width: 100%; height: 45%; border-left: 0; border-top: 1px solid #ddd; } }
+  #panel { width: 400px; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--linea); background: #fff; }
+  #estado { padding: 10px 20px; font-size: 12px; color: var(--gris); border-bottom: 1px solid var(--linea); }
+  #lista, #ficha { flex: 1; overflow-y: auto; }
+  [hidden] { display: none !important; }
+  .item { display: flex; gap: 14px; align-items: center; width: 100%; padding: 12px 20px; border: 0; border-bottom: 1px solid var(--linea); background: #fff; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+  .item:hover { background: #f5f6f8; }
+  .item strong { display: block; font-size: 15px; }
+  .badge { flex: none; width: 56px; height: 56px; border-radius: 14px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; }
+  .gris { display: block; color: var(--gris); font-size: 12.5px; margin-top: 2px; }
+  .prog { display: block; font-size: 12px; font-weight: 700; margin-top: 2px; }
+  #ficha { padding: 8px 20px 20px; }
+  #ficha h2 { font-size: 21px; padding-right: 48px; }
+  #ficha article + article { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linea); }
+  #cerrar { float: right; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #f0f1f4; font-size: 16px; cursor: pointer; }
+  .oferta { display: flex; gap: 12px; padding: 12px; margin-top: 10px; border-radius: 14px; background: #f5f6f8; font-size: 13px; color: var(--gris); }
+  .oferta b { flex: none; width: 52px; font-size: 19px; }
+  .oferta strong { display: block; color: var(--tinta); }
+  .oferta a { color: var(--diners); }
+  .acciones { display: flex; gap: 10px; margin-top: 14px; }
+  .acciones a { flex: 1; height: 46px; border-radius: 12px; border: 1px solid var(--tinta); display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--tinta); font-weight: 700; font-size: 14px; }
+  .acciones a:first-child { background: var(--tinta); color: #fff; }
+  #zona { flex: 1; position: relative; isolation: isolate; z-index: 0; min-width: 0; min-height: 0; }
+  #mapa { position: absolute; inset: 0; }
+  #verMapa { position: absolute; z-index: 500; right: 12px; bottom: 30px; width: 44px; height: 44px; border-radius: 12px; border: 0; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.2); font-size: 18px; cursor: pointer; }
+  #leyenda { position: absolute; z-index: 500; left: 10px; bottom: 30px; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: calc(100% - 80px); padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.95); box-shadow: 0 2px 10px rgba(0,0,0,.14); font-size: 11.5px; font-weight: 600; }
+  #leyenda span::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: var(--c); }
+  #leyenda .aprox::before { background: #fff; border: 2px solid var(--tinta); }
+  .pin { width: 36px; height: 24px; border-radius: 999px; background: var(--c); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; }
+  .pin.aprox { background: #fff; color: var(--c); border-color: var(--c); }
+  .pin.sel { transform: scale(1.35); }
+  body.ampliado header, body.ampliado #panel, body.ampliado .aviso, body.ampliado #leyenda { display: none; }
+  @media (max-width: 700px) {
+    header { position: absolute; z-index: 600; left: 0; right: 0; top: 0; padding: 10px 12px; gap: 8px; border: 0; pointer-events: none; }
+    header > * { pointer-events: auto; }
+    h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #buscar { width: 100%; box-shadow: 0 4px 16px rgba(0,0,0,.16); }
+    .chips { flex: 1 1 100%; gap: 5px; padding-bottom: 4px; }
+    .chip { padding: 0 10px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+    .controls { padding: 10px; border-radius: 14px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.16); }
+    select { flex: 1 1 calc(50% - 4px); min-width: 0; font-size: 13px; }
+    main { flex-direction: column-reverse; }
+    #panel { width: 100%; height: 46%; border: 0; border-radius: 20px 20px 0 0; margin-top: -16px; position: relative; z-index: 550; box-shadow: 0 -6px 20px rgba(0,0,0,.14); }
+    .leaflet-top { top: 112px; }
+    .leaflet-bottom { bottom: 16px; }
+    #leyenda, #verMapa { bottom: 40px; }
+    body.ampliado .leaflet-bottom { bottom: 0; }
+  }
 </style>
 </head>
 <body>
 <p class="aviso" style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio, Diners ni BCP. Datos al 2026-12-27; confirma antes de ir. <a href="/proyectos/">Más proyectos</a> <button onclick="this.parentElement.remove();dispatchEvent(new Event(&quot;resize&quot;))" aria-label="Cerrar aviso" style="float:right;border:0;background:none;color:#666;font-size:15px;padding:0 4px;cursor:pointer">✕</button></p>
-<header><strong>Descuentos cerca</strong>
-  <span class="botones"><button id="verFiltros" aria-pressed="true">Filtros</button> <button id="verMapa" aria-pressed="false">⛶ Ampliar</button></span>
-  <a href="tabla.html">Ver tabla</a></header>
+<div id="app">
+<header>
+  <h1>Descuentos cerca</h1>
+  <input id="buscar" type="search" placeholder="Buscar un lugar" aria-label="Buscar un lugar por nombre">
+  <div class="chips">
+    <button type="button" class="chip" id="cHoy">Hoy</button>
+    <button type="button" class="chip" id="cMomento"></button>
+    <button type="button" class="chip" id="gps">Más cerca</button>
+    <button type="button" class="chip" id="verFiltros">Filtros</button>
+    <a class="chip" href="tabla.html">Tabla</a>
+  </div>
 <div class="controls">
-  <input id="buscar" type="search" placeholder="Buscar un lugar por nombre…" aria-label="Buscar un lugar por nombre">
-  <button id="gps">📍 Cerca de mí</button>
   <select id="orden" aria-label="Ordenar la lista">
     <option value="pct">Mayor descuento primero</option><option value="cerca">Más cercanos primero</option>
   </select>
@@ -57,11 +102,20 @@
   <select id="categoria" aria-label="Categoría"><option value="">Todo</option><option value="gastronomia">Gastronomía</option><option value="entretenimiento">Entretenimiento</option></select>
   <select id="minimo" aria-label="Descuento mínimo"><option value="0">Cualquier beneficio</option><option value="20">20% o más</option><option value="30">30% o más</option><option value="40">40% o más</option></select>
 </div>
-<div id="estado">Cargando…</div>
+</header>
 <main>
-  <div id="mapa"></div>
-  <div id="lista"></div>
+  <section id="panel" aria-label="Resultados">
+    <div id="estado">Cargando…</div>
+    <div id="lista"></div>
+    <div id="ficha" hidden></div>
+  </section>
+  <div id="zona">
+    <div id="mapa"></div>
+    <div id="leyenda"><span style="--c:var(--club)">Club</span><span style="--c:var(--diners)">Diners</span><span style="--c:var(--qore)">Qore</span><span class="aprox">aprox.</span></div>
+    <button type="button" id="verMapa" aria-label="Ampliar el mapa">⛶</button>
+  </div>
 </main>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -84,18 +138,41 @@ const dias = d => Object.keys(d.dias).filter(k => d.dias[k]);
 
 const google = s => [s.puntaje && `⭐ ${s.puntaje} (${s.resenas.toLocaleString('es-PE')} reseñas)`, s.precio && `${s.precio} por persona`, s.nota].filter(Boolean).map(esc).join(' · ');
 
-const oferta = d => `<strong>${esc(d.descuento_raw)}</strong> ${esc(d.membresia)}: ${esc(d.detalle)}
-    <span class="gris">${d.niveles?.length ? ' · niveles ' + d.niveles.join(', ') : ''}${d.horario ? ' · ' + esc(d.horario) : ''}${d.tope_soles ? ' · tope S/' + esc(d.tope_soles) : ''}${dias(d).length < 7 ? ' · solo ' + dias(d).join(', ') : ''}</span>
-    <a href="${esc(d.url)}" target="_blank" rel="noopener">Condiciones</a>`;
+const COLOR = { 'Club El Comercio': 'var(--club)', 'Diners Club': 'var(--diners)', 'Qore BCP': 'var(--qore)' };
+const pct = d => d.descuento_pct ? d.descuento_pct + '%' : '★';
+
+const oferta = d => `<div class="oferta"><b style="color:${COLOR[d.membresia]}">${pct(d)}</b><div>
+    <strong>${esc(d.membresia)}</strong>${d.descuento_pct ? '' : esc(d.descuento_raw) + ': '}${esc(d.detalle)}${d.niveles?.length ? ' · niveles ' + d.niveles.join(', ') : ''}${d.horario ? ' · ' + esc(d.horario) : ''}${d.tope_soles ? ' · tope S/' + esc(d.tope_soles) : ''}${dias(d).length < 7 ? ' · solo ' + dias(d).join(', ') : ''}
+    <a href="${esc(d.url)}" target="_blank" rel="noopener">Condiciones</a></div></div>`;
 
 function ficha(l) {
   const destino = encodeURIComponent(`${l.nombre}, ${l.s.direccion}, Perú`);
-  return `<strong>${esc(l.nombre)}</strong><br>
-    ${google(l.s) ? google(l.s) + '<br>' : ''}
-    <span class="gris">${esc(l.s.direccion)}${l.s.precision === 'aproximada' ? ' (punto aproximado)' : ''}${l.s.ia ? ' (dirección hallada con IA)' : ''}</span><br>
-    ${l.ofertas.map(oferta).join('<br>')}<br>
-    <a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Google Maps</a> ·
-    <a href="https://waze.com/ul?q=${destino}&navigate=yes" target="_blank" rel="noopener">Waze</a>`;
+  return `<article><h2>${esc(l.nombre)}</h2>
+    <span class="gris">${esc(l.s.direccion)}${l.dist != null ? ' · ' + l.dist.toFixed(1) + ' km' : ''}${l.s.precision === 'aproximada' ? ' (punto aproximado)' : ''}${l.s.ia ? ' (dirección hallada con IA)' : ''}</span>
+    ${google(l.s) ? `<span class="gris">${google(l.s)}</span>` : ''}
+    ${l.ofertas.map(oferta).join('')}
+    <div class="acciones"><a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Cómo llegar</a>
+    <a href="https://waze.com/ul?q=${destino}&navigate=yes" target="_blank" rel="noopener">Waze</a></div></article>`;
+}
+
+let elegido = null;
+function cerrarFicha() {
+  elegido?.getElement()?.firstChild.classList.remove('sel');
+  elegido = null;
+  $('ficha').hidden = true;
+  $('lista').hidden = $('estado').hidden = false;
+}
+function abrirFicha(l, vecinos) {
+  if (document.body.classList.contains('ampliado')) ampliar(false);
+  cerrarFicha();
+  $('ficha').innerHTML = '<button type="button" id="cerrar" aria-label="Volver a la lista">✕</button>' + [l, ...vecinos.filter(o => o !== l)].map(ficha).join('');
+  $('cerrar').onclick = cerrarFicha;
+  $('ficha').hidden = false;
+  $('lista').hidden = $('estado').hidden = true;
+  $('ficha').scrollTop = 0;
+  elegido = l.marca;
+  elegido.getElement()?.firstChild.classList.add('sel');
+  mapa.invalidateSize();
 }
 
 // un local por punto y nombre, con todas sus ofertas (la de mayor % primero)
@@ -132,75 +209,89 @@ function pintar(encuadrar) {
   const porCercania = yo && $('orden').value === 'cerca';
   if (porCercania) locales.sort((a, b) => a.dist - b.dist);
 
+  cerrarFicha();
+  sincronizar();
   capa.clearLayers();
   const enPunto = Object.groupBy(locales, l => `${l.s.lat},${l.s.lng}`);
+  const abrir = l => abrirFicha(l, enPunto[`${l.s.lat},${l.s.lng}`]);
+  // del menor al mayor para que los mejores queden encima
   locales.forEach(l => {
-    l.marca = L.circleMarker([l.s.lat, l.s.lng], {
-      radius: 7, weight: 2, color: { 'Diners Club': '#1f5fa8', 'Qore BCP': '#e67e22' }[l.ofertas[0].membresia] || '#c0392b',
-      fillOpacity: l.s.precision === 'exacta' ? .8 : .15,
-    }).bindPopup(() => [l, ...enPunto[`${l.s.lat},${l.s.lng}`].filter(o => o !== l)].map(ficha).join('<hr>'), { maxHeight: 260 }).addTo(capa);
+    l.marca = L.marker([l.s.lat, l.s.lng], {
+      title: l.nombre, zIndexOffset: (l.ofertas[0].descuento_pct || 0) * 10,
+      icon: L.divIcon({ className: '', iconSize: [36, 24], html: `<div class="pin${l.s.precision === 'exacta' ? '' : ' aprox'}" style="--c:${COLOR[l.ofertas[0].membresia]}">${pct(l.ofertas[0])}</div>` }),
+    }).on('click', () => abrir(l)).addTo(capa);
   });
 
   const cercanos = locales.slice(0, 60);
-  $('lista').innerHTML = cercanos.map((l, i) => `<div class="item" data-i="${i}">
-      <span class="pct">${esc(l.ofertas[0].descuento_raw)}</span><strong>${esc(l.nombre)}</strong>
-      <div class="gris">${l.dist != null ? (l.s.precision === 'aproximada' ? '≈ ' : '') + l.dist.toFixed(1) + ' km · ' : ''}${esc(l.s.direccion)}${google(l.s) ? '<br>' + google(l.s) : ''}<br>
-      ${[...new Set(l.ofertas.map(d => `${d.membresia}: ${d.descuento_raw}`))].map(esc).join(' · ')}</div></div>`).join('');
+  $('lista').innerHTML = cercanos.map((l, i) => `<button type="button" class="item" data-i="${i}">
+      <span class="badge" style="background:${COLOR[l.ofertas[0].membresia]}">${pct(l.ofertas[0])}</span><span><strong>${esc(l.nombre)}</strong>
+      <span class="gris">${l.dist != null ? (l.s.precision === 'aproximada' ? '≈ ' : '') + l.dist.toFixed(1) + ' km · ' : ''}${esc(l.s.direccion)}${google(l.s) ? '<br>' + google(l.s) : ''}</span>
+      <span class="prog" style="color:${COLOR[l.ofertas[0].membresia]}">${[...new Set(l.ofertas.map(d => `${d.membresia}: ${d.descuento_raw}`))].map(esc).join(' · ')}</span></span></button>`).join('');
   [...$('lista').children].forEach(el => el.onclick = () => {
     const l = cercanos[el.dataset.i];
-    mapa.setView([l.s.lat, l.s.lng], 17);
-    l.marca.openPopup();
+    mapa.setView([l.s.lat, l.s.lng], 17, { animate: false });
+    abrir(l);
   });
 
   if (q && encuadrar && locales.length) {
-    mapa.fitBounds(L.latLngBounds(locales.map(p => [p.s.lat, p.s.lng])), { padding: [30, 30], maxZoom: 16 });
+    mapa.fitBounds(L.latLngBounds(locales.map(p => [p.s.lat, p.s.lng])), margen());
   }
 
-  $('estado').textContent = q ? `${locales.length} locales en el mapa, en cualquier día y hora.${sinUbicar ? ` ${sinUbicar} sin ubicación: ver tabla.` : ''}` : `${locales.length} locales en el mapa (${porCercania ? 'del más cercano al más lejano' : yo ? 'de mayor a menor descuento' : 'pulsa "Cerca de mí" o haz clic en el mapa para fijar tu posición'}). ${sinUbicar} beneficios sin ubicación: ver tabla.`;
+  $('estado').textContent = q ? `${locales.length} locales en el mapa, en cualquier día y hora.${sinUbicar ? ` ${sinUbicar} sin ubicación: ver tabla.` : ''}` : `${locales.length} locales en el mapa (${porCercania ? 'del más cercano al más lejano' : yo ? 'de mayor a menor descuento' : 'pulsa "Más cerca" o haz clic en el mapa para fijar tu posición'}). ${sinUbicar} sin ubicación: ver tabla.`;
   if (!q && encuadrar && porCercania && cercanos.length) {
-    mapa.fitBounds(L.latLngBounds([[yo.lat, yo.lng], ...cercanos.slice(0, 8).map(p => [p.s.lat, p.s.lng])]), { padding: [30, 30], maxZoom: 16 });
+    mapa.fitBounds(L.latLngBounds([[yo.lat, yo.lng], ...cercanos.slice(0, 8).map(p => [p.s.lat, p.s.lng])]), margen());
   }
 }
+
+const margen = () => ({ paddingTopLeft: [30, matchMedia('(max-width: 700px)').matches ? 130 : 30], paddingBottomRight: [30, 50], maxZoom: 16, animate: false });
 
 function fijar(lat, lng) {
   yo = { lat, lng };
   $('orden').value = 'cerca';
   marcaYo?.remove();
-  marcaYo = L.circleMarker([lat, lng], { radius: 10, color: '#fff', weight: 3, fillColor: '#111', fillOpacity: 1 }).bindTooltip('Tú').addTo(mapa);
+  marcaYo = L.circleMarker([lat, lng], { radius: 9, color: '#fff', weight: 3, fillColor: '#111', fillOpacity: 1 }).bindTooltip('Tú').addTo(mapa);
   pintar(true);
 }
 
-$('gps').onclick = () => {
+function ubicar() {
+  cerrarFicha();
   $('estado').textContent = 'Buscando tu ubicación…';
   navigator.geolocation.getCurrentPosition(
     p => fijar(p.coords.latitude, p.coords.longitude),
     () => $('estado').textContent = 'No pude obtener tu ubicación. Haz clic en el mapa para fijarla a mano.',
     { enableHighAccuracy: true, timeout: 10000 });
-};
-function alternar(boton, clase, activo) {
-  document.body.classList.toggle(clase, activo);
-  $(boton).setAttribute('aria-pressed', boton === 'verFiltros' ? !activo : activo);
+}
+const HORA = new Date().getHours();
+const AHORA = HORA < 11 ? 'desayuno' : HORA < 16 ? 'almuerzo' : HORA < 19 ? 'tarde' : 'cena';
+$('cMomento').textContent = AHORA[0].toUpperCase() + AHORA.slice(1);
+function sincronizar() {
+  $('cHoy').setAttribute('aria-pressed', $('dia').value === DIA_HOY);
+  $('cMomento').setAttribute('aria-pressed', $('momento').value === AHORA);
+  $('gps').setAttribute('aria-pressed', !!yo && $('orden').value === 'cerca');
+}
+$('cHoy').onclick = () => { $('dia').value = $('dia').value === DIA_HOY ? '' : DIA_HOY; pintar(false); };
+$('cMomento').onclick = () => { $('momento').value = $('momento').value === AHORA ? '' : AHORA; pintar(false); };
+$('verFiltros').onclick = () => $('verFiltros').setAttribute('aria-pressed', !document.body.classList.toggle('sin-filtros'));
+document.body.classList.add('sin-filtros');
+$('verFiltros').setAttribute('aria-pressed', false);
+function ampliar(si) {
+  document.body.classList.toggle('ampliado', si);
+  $('verMapa').textContent = si ? '✕' : '⛶';
+  $('verMapa').setAttribute('aria-label', si ? 'Reducir el mapa' : 'Ampliar el mapa');
   mapa.invalidateSize();
 }
-$('verFiltros').onclick = () => {
-  const ocultar = document.body.classList.contains('ampliado') ? false : !document.body.classList.contains('sin-filtros');
-  if (!ocultar) alternar('verMapa', 'ampliado', false), $('verMapa').textContent = '⛶ Ampliar';
-  alternar('verFiltros', 'sin-filtros', ocultar);
+$('verMapa').onclick = () => ampliar(!document.body.classList.contains('ampliado'));
+$('gps').onclick = () => {
+  if (yo) { $('orden').value = $('orden').value === 'cerca' ? 'pct' : 'cerca'; pintar(true); }
+  else ubicar();
 };
-$('verMapa').onclick = () => {
-  const ampliar = !document.body.classList.contains('ampliado');
-  $('verMapa').textContent = ampliar ? '✕ Reducir' : '⛶ Ampliar';
-  alternar('verMapa', 'ampliado', ampliar);
-};
-// en celular los filtros empiezan ocultos para que se vea el mapa
-if (matchMedia('(max-width: 700px)').matches) alternar('verFiltros', 'sin-filtros', true);
 
 $('buscar').oninput = () => pintar($('buscar').value.trim().length > 2);
 $('orden').onchange = () => {
-  if ($('orden').value === 'cerca' && !yo) $('gps').click();
+  if ($('orden').value === 'cerca' && !yo) ubicar();
   else pintar(true);
 };
-mapa.on('click', e => fijar(e.latlng.lat, e.latlng.lng));
+mapa.on('click', e => elegido ? cerrarFicha() : fijar(e.latlng.lat, e.latlng.lng));
 $('nivel').value = localStorage.getItem('nivelQore') ?? '2';
 ['dia', 'momento', 'membresia', 'categoria', 'minimo', 'nivel'].forEach(id => $(id).onchange = () => {
   if (id === 'nivel') localStorage.setItem('nivelQore', $('nivel').value);
