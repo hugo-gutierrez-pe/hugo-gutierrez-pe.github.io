@@ -12,6 +12,7 @@
   header { background: #c0392b; color: white; padding: .6rem .8rem; display: flex; gap: .8rem; align-items: center; justify-content: space-between; }
   header a { color: white; font-size: .85rem; }
   .controls { display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem .8rem; border-bottom: 1px solid #ddd; }
+  #buscar { flex: 1 1 100%; padding: .45rem .6rem; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
   select, button { padding: .4rem .5rem; border: 1px solid #ccc; border-radius: 6px; background: white; font-size: .85rem; }
   button { background: #2c3e50; color: white; cursor: pointer; }
   main { flex: 1; display: flex; min-height: 0; }
@@ -29,6 +30,7 @@
 <p style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio, Diners ni BCP. Datos al 2026-12-27; confirma antes de ir. <a href="/proyectos/">Más proyectos</a></p>
 <header><strong>Descuentos cerca</strong><a href="tabla.html">Ver tabla</a></header>
 <div class="controls">
+  <input id="buscar" type="search" placeholder="Buscar un lugar por nombre…" aria-label="Buscar un lugar por nombre">
   <button id="gps">📍 Cerca de mí</button>
   <select id="dia" aria-label="Día">
     <option value="">Cualquier día</option>
@@ -66,6 +68,9 @@ function km(a, b) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
+const llano = s => s.normalize('NFD').replace(/[^a-zA-Z0-9 ]/g, '').toLowerCase();
+const dias = d => Object.keys(d.dias).filter(k => d.dias[k]);
+
 const google = s => [s.puntaje && `⭐ ${s.puntaje} (${s.resenas.toLocaleString('es-PE')} reseñas)`, s.precio && `${s.precio} por persona`, s.nota].filter(Boolean).map(esc).join(' · ');
 
 function ficha(p) {
@@ -73,6 +78,7 @@ function ficha(p) {
   const destino = encodeURIComponent(`${d.nombre}, ${p.s.direccion}, Perú`);
   return `<strong>${esc(d.nombre)}</strong> · ${esc(d.descuento_raw)}<br>
     ${esc(d.detalle)}<br>
+    ${dias(d).length < 7 ? '<strong>Solo: ' + dias(d).join(', ') + '</strong><br>' : ''}
     ${google(p.s) ? google(p.s) + '<br>' : ''}
     <span class="gris">${esc(d.membresia)}${d.niveles?.length ? ' · niveles ' + d.niveles.join(', ') : ''}${d.horario ? ' · ' + esc(d.horario) : ''}${d.tope_soles ? ' · tope S/' + esc(d.tope_soles) : ''}<br>
     ${esc(p.s.direccion)}${p.s.precision === 'aproximada' ? ' (punto aproximado)' : ''}${p.s.ia ? ' (dirección hallada con IA)' : ''}</span><br>
@@ -84,10 +90,13 @@ function ficha(p) {
 function pintar(encuadrar) {
   const dia = $('dia').value, mom = $('momento').value, memb = $('membresia').value;
   const cat = $('categoria').value, min = +$('minimo').value, nivel = +$('nivel').value;
+  // al buscar por nombre no se filtra por dia ni hora, para que el local no "desaparezca"
+  const q = llano($('buscar').value.trim());
   const ok = datos.filter(d =>
+    (!q || llano(d.nombre).includes(q)) &&
     (!d.vigencia_fin || d.vigencia_fin >= hoy) &&
-    (!dia || d.dias[dia]) &&
-    (!mom || !d.momento || d.momento === 'todo_dia' || d.momento === mom) &&
+    (q || !dia || d.dias[dia]) &&
+    (q || !mom || !d.momento || d.momento === 'todo_dia' || d.momento === mom) &&
     (!memb || d.membresia === memb) &&
     (!cat || d.categoria === cat) &&
     (!min || d.descuento_pct >= min) &&
@@ -116,8 +125,12 @@ function pintar(encuadrar) {
     p.marca.openPopup();
   });
 
-  $('estado').textContent = `${puntos.length} locales en el mapa (${yo ? 'del más cercano al más lejano' : 'pulsa "Cerca de mí" o haz clic en el mapa para fijar tu posición'}). ${sinUbicar} beneficios sin ubicación: ver tabla.`;
-  if (encuadrar && yo && cercanos.length) {
+  if (q && encuadrar && puntos.length) {
+    mapa.fitBounds(L.latLngBounds(puntos.map(p => [p.s.lat, p.s.lng])), { padding: [30, 30], maxZoom: 16 });
+  }
+
+  $('estado').textContent = q ? `${puntos.length} resultados en el mapa, en cualquier día y hora.${sinUbicar ? ` ${sinUbicar} sin ubicación: ver tabla.` : ''}` : `${puntos.length} locales en el mapa (${yo ? 'del más cercano al más lejano' : 'pulsa "Cerca de mí" o haz clic en el mapa para fijar tu posición'}). ${sinUbicar} beneficios sin ubicación: ver tabla.`;
+  if (!q && encuadrar && yo && cercanos.length) {
     mapa.fitBounds(L.latLngBounds([[yo.lat, yo.lng], ...cercanos.slice(0, 8).map(p => [p.s.lat, p.s.lng])]), { padding: [30, 30], maxZoom: 16 });
   }
 }
@@ -136,6 +149,7 @@ $('gps').onclick = () => {
     () => $('estado').textContent = 'No pude obtener tu ubicación. Haz clic en el mapa para fijarla a mano.',
     { enableHighAccuracy: true, timeout: 10000 });
 };
+$('buscar').oninput = () => pintar($('buscar').value.trim().length > 2);
 mapa.on('click', e => fijar(e.latlng.lat, e.latlng.lng));
 $('nivel').value = localStorage.getItem('nivelQore') ?? '2';
 ['dia', 'momento', 'membresia', 'categoria', 'minimo', 'nivel'].forEach(id => $(id).onchange = () => {
