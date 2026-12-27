@@ -50,7 +50,7 @@
 </style>
 </head>
 <body>
-<p style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio ni Diners. Datos al 2026-12-26; confirma antes de ir. <a href="/proyectos/">Más proyectos</a></p>
+<p style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio, Diners ni BCP. Datos al 2026-12-27; confirma antes de ir. <a href="/proyectos/">Más proyectos</a></p>
 <header>
   <h1>Descuentos</h1>
   <p id="subtitulo">Cargando…</p>
@@ -78,6 +78,15 @@
       <option value="">Todas</option>
       <option>Club El Comercio</option>
       <option>Diners Club</option>
+      <option>Qore BCP</option>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="filtroNivel">Nivel Qore</label>
+    <select id="filtroNivel" onchange="localStorage.setItem('nivelQore', this.value); filtrar()">
+      <option value="">Cualquiera</option>
+      <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
     </select>
   </div>
 
@@ -139,6 +148,8 @@ fetch('data/visor.json')
     document.getElementById('subtitulo').textContent =
       `Actualizado ${data.generado}`;
 
+    document.getElementById('filtroNivel').value = localStorage.getItem('nivelQore') ?? '2';
+
     // dia por defecto = hoy
     document.getElementById('filtroDia').value = DIA_HOY;
 
@@ -186,10 +197,12 @@ function filtrar() {
   const distrito = document.getElementById('filtroDistrito').value;
   const orden    = document.getElementById('orden').value;
   const memb     = document.getElementById('filtroMembresia').value;
+  const nivel    = +document.getElementById('filtroNivel').value;
 
   const hoy = new Date().toLocaleDateString('sv');
   let filas = window.datos.filter(r => {
     if (r.vigencia_fin && r.vigencia_fin < hoy) return false;
+    if (nivel && r.niveles?.length && !r.niveles.includes(nivel)) return false;
     const matchQ    = !q || r.nombre.toLowerCase().includes(q) || (r.detalle || '').toLowerCase().includes(q);
     const matchDia   = !dia || r.dias[dia];
     const matchCat   = !cat || r.categoria === cat;

@@ -26,7 +26,7 @@
 </style>
 </head>
 <body>
-<p style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio ni Diners. Datos al 2026-12-26; confirma antes de ir. <a href="/proyectos/">Más proyectos</a></p>
+<p style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio, Diners ni BCP. Datos al 2026-12-27; confirma antes de ir. <a href="/proyectos/">Más proyectos</a></p>
 <header><strong>Descuentos cerca</strong><a href="tabla.html">Ver tabla</a></header>
 <div class="controls">
   <button id="gps">📍 Cerca de mí</button>
@@ -39,7 +39,8 @@
     <option value="">A cualquier hora</option>
     <option value="desayuno">Desayuno</option><option value="almuerzo">Almuerzo</option><option value="tarde">Tarde</option><option value="cena">Cena</option>
   </select>
-  <select id="membresia" aria-label="Membresía"><option value="">Todas las membresías</option><option>Club El Comercio</option><option>Diners Club</option></select>
+  <select id="membresia" aria-label="Membresía"><option value="">Todas las membresías</option><option>Club El Comercio</option><option>Diners Club</option><option>Qore BCP</option></select>
+  <select id="nivel" aria-label="Nivel Qore"><option value="">Cualquier nivel Qore</option><option value="1">Qore nivel 1</option><option value="2">Qore nivel 2</option><option value="3">Qore nivel 3</option><option value="4">Qore nivel 4</option><option value="5">Qore nivel 5</option></select>
   <select id="categoria" aria-label="Categoría"><option value="">Todo</option><option value="gastronomia">Gastronomía</option><option value="entretenimiento">Entretenimiento</option></select>
   <select id="minimo" aria-label="Descuento mínimo"><option value="0">Cualquier beneficio</option><option value="20">20% o más</option><option value="30">30% o más</option><option value="40">40% o más</option></select>
 </div>
@@ -70,7 +71,7 @@ function ficha(p) {
   const destino = encodeURIComponent(`${d.nombre}, ${p.s.direccion}, Perú`);
   return `<strong>${esc(d.nombre)}</strong> · ${esc(d.descuento_raw)}<br>
     ${esc(d.detalle)}<br>
-    <span class="gris">${esc(d.membresia)}${d.horario ? ' · ' + esc(d.horario) : ''}${d.tope_soles ? ' · tope S/' + esc(d.tope_soles) : ''}<br>
+    <span class="gris">${esc(d.membresia)}${d.niveles?.length ? ' · niveles ' + d.niveles.join(', ') : ''}${d.horario ? ' · ' + esc(d.horario) : ''}${d.tope_soles ? ' · tope S/' + esc(d.tope_soles) : ''}<br>
     ${esc(p.s.direccion)}${p.s.precision === 'aproximada' ? ' (punto aproximado)' : ''}${p.s.ia ? ' (dirección hallada con IA)' : ''}</span><br>
     <a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Google Maps</a> ·
     <a href="https://waze.com/ul?q=${destino}&navigate=yes" target="_blank" rel="noopener">Waze</a> ·
@@ -79,14 +80,15 @@ function ficha(p) {
 
 function pintar(encuadrar) {
   const dia = $('dia').value, mom = $('momento').value, memb = $('membresia').value;
-  const cat = $('categoria').value, min = +$('minimo').value;
+  const cat = $('categoria').value, min = +$('minimo').value, nivel = +$('nivel').value;
   const ok = datos.filter(d =>
     (!d.vigencia_fin || d.vigencia_fin >= hoy) &&
     (!dia || d.dias[dia]) &&
     (!mom || !d.momento || d.momento === 'todo_dia' || d.momento === mom) &&
     (!memb || d.membresia === memb) &&
     (!cat || d.categoria === cat) &&
-    (!min || d.descuento_pct >= min));
+    (!min || d.descuento_pct >= min) &&
+    (!nivel || !d.niveles?.length || d.niveles.includes(nivel)));
 
   sinUbicar = ok.filter(d => !d.sedes.some(s => s.lat)).length;
   let puntos = ok.flatMap(d => d.sedes.filter(s => s.lat).map(s => ({ d, s, dist: yo ? km(yo, s) : null })));
@@ -96,7 +98,7 @@ function pintar(encuadrar) {
   const enPunto = Object.groupBy(puntos, p => `${p.s.lat},${p.s.lng}`);
   puntos.forEach(p => {
     p.marca = L.circleMarker([p.s.lat, p.s.lng], {
-      radius: 7, weight: 2, color: p.d.membresia === 'Diners Club' ? '#1f5fa8' : '#c0392b',
+      radius: 7, weight: 2, color: { 'Diners Club': '#1f5fa8', 'Qore BCP': '#e67e22' }[p.d.membresia] || '#c0392b',
       fillOpacity: p.s.precision === 'exacta' ? .8 : .15,
     }).bindPopup(() => [p, ...enPunto[`${p.s.lat},${p.s.lng}`].filter(o => o !== p)].map(ficha).join('<hr>'), { maxHeight: 260 }).addTo(capa);
   });
@@ -104,7 +106,7 @@ function pintar(encuadrar) {
   const cercanos = puntos.slice(0, 60);
   $('lista').innerHTML = cercanos.map((p, i) => `<div class="item" data-i="${i}">
       <span class="pct">${esc(p.d.descuento_raw)}</span><strong>${esc(p.d.nombre)}</strong>
-      <div class="gris">${p.dist != null ? (p.s.precision === 'aproximada' ? '≈ ' : '') + p.dist.toFixed(1) + ' km · ' : ''}${esc(p.d.membresia)}<br>${esc(p.s.direccion)}</div></div>`).join('');
+      <div class="gris">${p.dist != null ? (p.s.precision === 'aproximada' ? '≈ ' : '') + p.dist.toFixed(1) + ' km · ' : ''}${esc(p.d.membresia)}${p.d.niveles?.length ? ' · niveles ' + p.d.niveles.join(', ') : ''}<br>${esc(p.s.direccion)}</div></div>`).join('');
   [...$('lista').children].forEach(el => el.onclick = () => {
     const p = cercanos[el.dataset.i];
     mapa.setView([p.s.lat, p.s.lng], 17);
@@ -132,7 +134,11 @@ $('gps').onclick = () => {
     { enableHighAccuracy: true, timeout: 10000 });
 };
 mapa.on('click', e => fijar(e.latlng.lat, e.latlng.lng));
-['dia', 'momento', 'membresia', 'categoria', 'minimo'].forEach(id => $(id).onchange = () => pintar(false));
+$('nivel').value = localStorage.getItem('nivelQore') ?? '2';
+['dia', 'momento', 'membresia', 'categoria', 'minimo', 'nivel'].forEach(id => $(id).onchange = () => {
+  if (id === 'nivel') localStorage.setItem('nivelQore', $('nivel').value);
+  pintar(false);
+});
 
 $('dia').value = DIA_HOY;
 fetch('data/visor.json').then(r => r.json()).then(j => { datos = j.establecimientos; pintar(false); });
