@@ -4,57 +4,54 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Descuentos en Lima</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #222; padding-bottom: 2rem; }
-  header { background: #c0392b; color: white; padding: 1.2rem 1.5rem; }
-  header h1 { font-size: 1.3rem; font-weight: 700; }
-  header p { font-size: 0.85rem; opacity: 0.85; margin-top: 0.2rem; }
-
-  .controls { display: flex; gap: 0.75rem; padding: 1rem 1.5rem; background: white; border-bottom: 1px solid #ddd; flex-wrap: wrap; align-items: center; }
-  .controls input, .controls select {
-    padding: 0.5rem 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.9rem; background: white;
-  }
-  .controls input { flex: 1; min-width: 180px; }
-  .controls label { font-size: 0.78rem; color: #777; display: block; margin-bottom: 0.2rem; }
+  :root { --tinta: #171a21; --gris: #565d6b; --linea: #e4e6ea; --club: #a12a1f; --diners: #1c4f91; --qore: #b85c00; }
+  body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f5f6f8; color: var(--tinta); padding-bottom: 2rem; }
+  header { background: #fff; padding: 16px 24px 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  header h1 { font-size: 20px; }
+  header p { font-size: 12.5px; color: var(--gris); }
+  header p:last-child { margin-left: auto; }
+  header a { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 999px; background: var(--tinta); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .controls { display: flex; gap: 8px; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--linea); flex-wrap: wrap; align-items: flex-end; }
+  .controls input, .controls select { height: 44px; padding: 0 14px; border: 1px solid #cfd3da; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 600; background: #fff; color: var(--tinta); width: 100%; }
+  .controls input { border-radius: 14px; font-weight: 400; font-size: 16px; }
+  .controls label { font-size: 11.5px; color: var(--gris); display: block; margin: 0 0 3px 6px; }
   .campo { display: flex; flex-direction: column; }
-  .controls .count { margin-left: auto; font-size: 0.85rem; color: #666; white-space: nowrap; align-self: flex-end; padding-bottom: 0.4rem; }
-
-  .table-wrap { overflow-x: auto; padding: 1rem 1.5rem; }
-  table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-  th { background: #2c3e50; color: white; text-align: left; padding: 0.7rem 1rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
-  td { padding: 0.65rem 1rem; font-size: 0.88rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  .controls .count { margin-left: auto; font-size: 13px; color: var(--gris); white-space: nowrap; padding-bottom: 12px; }
+  .table-wrap { overflow-x: auto; padding: 16px 24px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  th { text-align: left; padding: 12px 14px; font-size: 12px; color: var(--gris); border-bottom: 1px solid var(--linea); white-space: nowrap; }
+  td { padding: 12px 14px; font-size: 13.5px; border-bottom: 1px solid var(--linea); vertical-align: top; }
   tr:last-child td { border-bottom: none; }
-  tr:hover td { background: #fef9f9; }
-
-  .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 12px; font-weight: 700; font-size: 0.8rem; color: white; white-space: nowrap; }
-  .d60 { background: #8e44ad; }
-  .d50 { background: #c0392b; }
-  .d40 { background: #e74c3c; }
-  .d35 { background: #e67e22; }
-  .d30 { background: #f39c12; color: #333; }
-  .d25 { background: #27ae60; }
-  .d20 { background: #2980b9; }
-  .dOtro { background: #7f8c8d; }
-
-  .cat { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; background: #ecf0f1; color: #555; text-transform: capitalize; }
-  .tope { font-size: 0.78rem; color: #888; margin-left: 0.35rem; white-space: nowrap; }
-  .feriado-tag { font-size: 0.72rem; background: #fdebd0; color: #9c640c; padding: 0.1rem 0.4rem; border-radius: 4px; margin-left: 0.3rem; white-space: nowrap; }
-  a.link-btn {
-    display: inline-block; padding: 0.35rem 0.7rem; background: #2c3e50; color: white;
-    text-decoration: none; border-radius: 6px; font-size: 0.8rem; white-space: nowrap;
-  }
-  a.link-btn:hover { background: #c0392b; }
-  .sin-link { color: #bbb; font-size: 0.8rem; }
+  .badge { display: inline-block; padding: 6px 10px; border-radius: 10px; font-weight: 800; font-size: 14px; color: #fff; background: var(--c); }
+  .prog { color: var(--c); font-weight: 700; }
+  .cat { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #f0f1f4; color: var(--gris); text-transform: capitalize; }
+  .tope { font-size: 12px; color: var(--gris); margin-left: 6px; white-space: nowrap; }
+  .feriado-tag { font-size: 11.5px; font-weight: 600; background: #fdebd0; color: #7d4e05; padding: 2px 7px; border-radius: 999px; margin-left: 4px; white-space: nowrap; }
+  tr.usada td { opacity: .55; }
+  a.link-btn { display: inline-flex; align-items: center; height: 36px; margin: 0 4px 4px 0; padding: 0 12px; border: 1px solid var(--tinta); border-radius: 10px; color: var(--tinta); text-decoration: none; font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+  a.link-btn + a.link-btn { background: var(--tinta); color: #fff; }
+  .sin-link { color: #777d8a; font-size: 12.5px; }
   .hidden { display: none; }
+  @media (max-width: 700px) {
+    header, .controls, .table-wrap { padding-left: 12px; padding-right: 12px; }
+    .campo { flex: 1 1 calc(50% - 4px); min-width: 0; }
+    thead { display: none; }
+    table, tbody, tr, td { display: block; }
+    table { background: none; box-shadow: none; }
+    tr { background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.08); padding: 12px 14px; margin-bottom: 10px; }
+    td { border: 0; padding: 3px 0; }
+  }
 </style>
 </head>
 <body>
-<p class="aviso" style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio, Diners ni BCP. Datos al 2026-12-27; confirma antes de ir. <a href="/proyectos/">Más proyectos</a> <button onclick="this.parentElement.remove();dispatchEvent(new Event(&quot;resize&quot;))" aria-label="Cerrar aviso" style="float:right;border:0;background:none;color:#666;font-size:15px;padding:0 4px;cursor:pointer">✕</button></p>
+<p class="aviso" style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1;display:flow-root">Proyecto personal, sin relación con Club El Comercio, Diners ni BCP. Datos al 2026-12-27; confirma antes de ir. <a href="/proyectos/">Más proyectos</a> <button onclick="this.parentElement.remove();dispatchEvent(new Event(&quot;resize&quot;))" aria-label="Cerrar aviso" style="float:right;border:0;background:none;color:#666;font-size:15px;padding:0 4px;cursor:pointer">✕</button></p>
 <header>
   <h1>Descuentos</h1>
   <p id="subtitulo">Cargando…</p>
-  <p><a href="./" style="color:white">Ver mapa: qué tengo cerca →</a></p>
+  <p><a href="./" style="color:white">Ver mapa</a></p>
 </header>
 
 <div class="controls">
@@ -177,17 +174,11 @@ fetch('data/visor.json')
     filtrar();
   });
 
-function badgeClass(pct) {
-  if (pct == null) return 'dOtro';
-  if (pct >= 60) return 'd60';
-  if (pct >= 50) return 'd50';
-  if (pct >= 40) return 'd40';
-  if (pct >= 35) return 'd35';
-  if (pct >= 30) return 'd30';
-  if (pct >= 25) return 'd25';
-  if (pct >= 20) return 'd20';
-  return 'dOtro';
-}
+const COLOR = { 'Club El Comercio': 'var(--club)', 'Diners Club': 'var(--diners)', 'Qore BCP': 'var(--qore)' };
+const llano = s => s.normalize('NFD').replace(/[^a-zA-Z0-9 ]/g, '').toLowerCase().trim();
+// favoritos y usados se marcan en el mapa y se guardan en este navegador
+const favs = new Set(JSON.parse(localStorage.getItem('favoritos') || '[]'));
+const usados = JSON.parse(localStorage.getItem('usados') || '{}');
 
 function filtrar() {
   if (!window.datos) return;
@@ -224,16 +215,17 @@ function filtrar() {
     const tope = r.tope_soles ? `<span class="tope">tope S/${r.tope_soles}</span>` : '';
     const feriado = r.excluye_feriados ? `<span class="feriado-tag">no feriados</span>` : '';
     const link = r.url
-      ? `<a class="link-btn" href="${r.url}" target="_blank" rel="noopener">Ver beneficio →</a>`
+      ? `<a class="link-btn" href="${r.url}" target="_blank" rel="noopener">Condiciones</a>`
       : `<span class="sin-link">—</span>`;
     const distritos = (r.distritos && r.distritos.length) ? r.distritos.join(', ') : '<span class="sin-link">—</span>';
-    return `<tr>
-      <td><strong>${r.nombre}</strong></td>
-      <td>${r.membresia}</td>
+    const usado = usados[[r.membresia, llano(r.nombre), r.descuento_raw, r.detalle].join('|')];
+    return `<tr class="${usado ? 'usada' : ''}">
+      <td><strong>${favs.has(llano(r.nombre)) ? '★ ' : ''}${r.nombre}</strong></td>
+      <td class="prog" style="--c:${COLOR[r.membresia]}">${r.membresia}</td>
       <td><span class="cat">${r.categoria}</span></td>
       <td>${distritos}</td>
-      <td><span class="badge ${badgeClass(r.descuento_pct)}">${r.descuento_raw}</span>${tope}</td>
-      <td>${r.detalle || ''}${feriado}</td>
+      <td><span class="badge" style="--c:${COLOR[r.membresia]}">${r.descuento_raw}</span>${tope}</td>
+      <td>${r.detalle || ''}${feriado}${usado ? ` <span class="feriado-tag">usado el ${usado}</span>` : ''}</td>
       <td>${link} ${(r.sedes || []).some(s => s.lat) ? `<a class="link-btn" href="./?buscar=${encodeURIComponent(r.nombre)}">Ver en mapa</a>` : '<span class="sin-link">sin ubicación</span>'}</td>
     </tr>`;
   }).join('');
