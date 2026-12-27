@@ -234,7 +234,7 @@ function filtrar() {
       <td>${distritos}</td>
       <td><span class="badge ${badgeClass(r.descuento_pct)}">${r.descuento_raw}</span>${tope}</td>
       <td>${r.detalle || ''}${feriado}</td>
-      <td>${link}</td>
+      <td>${link} ${(r.sedes || []).some(s => s.lat) ? `<a class="link-btn" href="./?buscar=${encodeURIComponent(r.nombre)}">Ver en mapa</a>` : '<span class="sin-link">sin ubicación</span>'}</td>
     </tr>`;
   }).join('');
 

@@ -40,6 +40,9 @@
 <div class="controls">
   <input id="buscar" type="search" placeholder="Buscar un lugar por nombre…" aria-label="Buscar un lugar por nombre">
   <button id="gps">📍 Cerca de mí</button>
+  <select id="orden" aria-label="Ordenar la lista">
+    <option value="pct">Mayor descuento primero</option><option value="cerca">Más cercanos primero</option>
+  </select>
   <select id="dia" aria-label="Día">
     <option value="">Cualquier día</option>
     <option value="lunes">Lunes</option><option value="martes">Martes</option><option value="miercoles">Miércoles</option>
@@ -126,7 +129,8 @@ function pintar(encuadrar) {
   sinUbicar = ok.filter(d => !d.sedes.some(s => s.lat)).length;
   let puntos = ok.flatMap(d => d.sedes.filter(s => s.lat).map(s => ({ d, s, dist: yo ? km(yo, s) : null })));
   const locales = agrupar(puntos);
-  if (yo) locales.sort((a, b) => a.dist - b.dist);
+  const porCercania = yo && $('orden').value === 'cerca';
+  if (porCercania) locales.sort((a, b) => a.dist - b.dist);
 
   capa.clearLayers();
   const enPunto = Object.groupBy(locales, l => `${l.s.lat},${l.s.lng}`);
@@ -152,14 +156,15 @@ function pintar(encuadrar) {
     mapa.fitBounds(L.latLngBounds(locales.map(p => [p.s.lat, p.s.lng])), { padding: [30, 30], maxZoom: 16 });
   }
 
-  $('estado').textContent = q ? `${locales.length} locales en el mapa, en cualquier día y hora.${sinUbicar ? ` ${sinUbicar} sin ubicación: ver tabla.` : ''}` : `${locales.length} locales en el mapa (${yo ? 'del más cercano al más lejano' : 'pulsa "Cerca de mí" o haz clic en el mapa para fijar tu posición'}). ${sinUbicar} beneficios sin ubicación: ver tabla.`;
-  if (!q && encuadrar && yo && cercanos.length) {
+  $('estado').textContent = q ? `${locales.length} locales en el mapa, en cualquier día y hora.${sinUbicar ? ` ${sinUbicar} sin ubicación: ver tabla.` : ''}` : `${locales.length} locales en el mapa (${porCercania ? 'del más cercano al más lejano' : yo ? 'de mayor a menor descuento' : 'pulsa "Cerca de mí" o haz clic en el mapa para fijar tu posición'}). ${sinUbicar} beneficios sin ubicación: ver tabla.`;
+  if (!q && encuadrar && porCercania && cercanos.length) {
     mapa.fitBounds(L.latLngBounds([[yo.lat, yo.lng], ...cercanos.slice(0, 8).map(p => [p.s.lat, p.s.lng])]), { padding: [30, 30], maxZoom: 16 });
   }
 }
 
 function fijar(lat, lng) {
   yo = { lat, lng };
+  $('orden').value = 'cerca';
   marcaYo?.remove();
   marcaYo = L.circleMarker([lat, lng], { radius: 10, color: '#fff', weight: 3, fillColor: '#111', fillOpacity: 1 }).bindTooltip('Tú').addTo(mapa);
   pintar(true);
@@ -191,6 +196,10 @@ $('verMapa').onclick = () => {
 if (matchMedia('(max-width: 700px)').matches) alternar('verFiltros', 'sin-filtros', true);
 
 $('buscar').oninput = () => pintar($('buscar').value.trim().length > 2);
+$('orden').onchange = () => {
+  if ($('orden').value === 'cerca' && !yo) $('gps').click();
+  else pintar(true);
+};
 mapa.on('click', e => fijar(e.latlng.lat, e.latlng.lng));
 $('nivel').value = localStorage.getItem('nivelQore') ?? '2';
 ['dia', 'momento', 'membresia', 'categoria', 'minimo', 'nivel'].forEach(id => $(id).onchange = () => {
@@ -199,7 +208,12 @@ $('nivel').value = localStorage.getItem('nivelQore') ?? '2';
 });
 
 $('dia').value = DIA_HOY;
-fetch('data/visor.json').then(r => r.json()).then(j => { datos = j.establecimientos; pintar(false); });
+fetch('data/visor.json').then(r => r.json()).then(j => { datos = j.establecimientos;
+  // "Ver en mapa" desde la tabla llega con ?buscar=nombre
+  $('buscar').value = new URLSearchParams(location.search).get('buscar') || '';
+  pintar(!!$('buscar').value);
+  if ($('buscar').value) $('lista').firstElementChild?.click();
+});
 </script>
 </body>
 </html>
