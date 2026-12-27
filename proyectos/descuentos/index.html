@@ -66,11 +66,14 @@ function km(a, b) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
+const google = s => [s.puntaje && `⭐ ${s.puntaje} (${s.resenas.toLocaleString('es-PE')} reseñas)`, s.precio && `${s.precio} por persona`, s.nota].filter(Boolean).map(esc).join(' · ');
+
 function ficha(p) {
   const d = p.d;
   const destino = encodeURIComponent(`${d.nombre}, ${p.s.direccion}, Perú`);
   return `<strong>${esc(d.nombre)}</strong> · ${esc(d.descuento_raw)}<br>
     ${esc(d.detalle)}<br>
+    ${google(p.s) ? google(p.s) + '<br>' : ''}
     <span class="gris">${esc(d.membresia)}${d.niveles?.length ? ' · niveles ' + d.niveles.join(', ') : ''}${d.horario ? ' · ' + esc(d.horario) : ''}${d.tope_soles ? ' · tope S/' + esc(d.tope_soles) : ''}<br>
     ${esc(p.s.direccion)}${p.s.precision === 'aproximada' ? ' (punto aproximado)' : ''}${p.s.ia ? ' (dirección hallada con IA)' : ''}</span><br>
     <a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Google Maps</a> ·
@@ -106,7 +109,7 @@ function pintar(encuadrar) {
   const cercanos = puntos.slice(0, 60);
   $('lista').innerHTML = cercanos.map((p, i) => `<div class="item" data-i="${i}">
       <span class="pct">${esc(p.d.descuento_raw)}</span><strong>${esc(p.d.nombre)}</strong>
-      <div class="gris">${p.dist != null ? (p.s.precision === 'aproximada' ? '≈ ' : '') + p.dist.toFixed(1) + ' km · ' : ''}${esc(p.d.membresia)}${p.d.niveles?.length ? ' · niveles ' + p.d.niveles.join(', ') : ''}<br>${esc(p.s.direccion)}</div></div>`).join('');
+      <div class="gris">${p.dist != null ? (p.s.precision === 'aproximada' ? '≈ ' : '') + p.dist.toFixed(1) + ' km · ' : ''}${esc(p.d.membresia)}${p.d.niveles?.length ? ' · niveles ' + p.d.niveles.join(', ') : ''}<br>${esc(p.s.direccion)}${google(p.s) ? '<br>' + google(p.s) : ''}</div></div>`).join('');
   [...$('lista').children].forEach(el => el.onclick = () => {
     const p = cercanos[el.dataset.i];
     mapa.setView([p.s.lat, p.s.lng], 17);
