@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descuentos cerca</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; color: #222; display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  header { background: #c0392b; color: white; padding: .6rem .8rem; display: flex; gap: .8rem; align-items: center; justify-content: space-between; }
+  header a { color: white; font-size: .85rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem .8rem; border-bottom: 1px solid #ddd; }
+  select, button { padding: .4rem .5rem; border: 1px solid #ccc; border-radius: 6px; background: white; font-size: .85rem; }
+  button { background: #2c3e50; color: white; cursor: pointer; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #mapa { flex: 1; }
+  #lista { width: 340px; overflow-y: auto; border-left: 1px solid #ddd; }
+  .item { padding: .6rem .8rem; border-bottom: 1px solid #eee; cursor: pointer; font-size: .85rem; }
+  .item:hover { background: #fef9f9; }
+  .pct { float: right; font-weight: 700; color: #c0392b; margin-left: .5rem; }
+  .gris { color: #777; font-size: .78rem; margin-top: .15rem; }
+  #estado { padding: .5rem .8rem; font-size: .78rem; color: #555; background: #f5f5f5; }
+  @media (max-width: 700px) { main { flex-direction: column; } #lista { width: 100%; height: 45%; border-left: 0; border-top: 1px solid #ddd; } }
+</style>
+</head>
+<body>
+<p style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio ni Diners. Datos al 2026-12-26; confirma antes de ir. <a href="/proyectos/">Más proyectos</a></p>
+<header><strong>Descuentos cerca</strong><a href="tabla.html">Ver tabla</a></header>
+<div class="controls">
+  <button id="gps">📍 Cerca de mí</button>
+  <select id="dia" aria-label="Día">
+    <option value="">Cualquier día</option>
+    <option value="lunes">Lunes</option><option value="martes">Martes</option><option value="miercoles">Miércoles</option>
+    <option value="jueves">Jueves</option><option value="viernes">Viernes</option><option value="sabado">Sábado</option><option value="domingo">Domingo</option>
+  </select>
+  <select id="momento" aria-label="Momento">
+    <option value="">A cualquier hora</option>
+    <option value="desayuno">Desayuno</option><option value="almuerzo">Almuerzo</option><option value="tarde">Tarde</option><option value="cena">Cena</option>
+  </select>
+  <select id="membresia" aria-label="Membresía"><option value="">Todas las membresías</option><option>Club El Comercio</option><option>Diners Club</option></select>
+  <select id="categoria" aria-label="Categoría"><option value="">Todo</option><option value="gastronomia">Gastronomía</option><option value="entretenimiento">Entretenimiento</option></select>
+  <select id="minimo" aria-label="Descuento mínimo"><option value="0">Cualquier beneficio</option><option value="20">20% o más</option><option value="30">30% o más</option><option value="40">40% o más</option></select>
+</div>
+<div id="estado">Cargando…</div>
+<main>
+  <div id="mapa"></div>
+  <div id="lista"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const DIA_HOY = ["domingo","lunes","martes","miercoles","jueves","viernes","sabado"][new Date().getDay()];
+const hoy = new Date().toLocaleDateString('sv');
+
+const mapa = L.map('mapa').setView([-12.11, -77.03], 13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
+const capa = L.layerGroup().addTo(mapa);
+let datos = [], yo = null, marcaYo = null, sinUbicar = 0;
+
+function km(a, b) {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+function ficha(p) {
+  const d = p.d;
+  const destino = encodeURIComponent(`${d.nombre}, ${p.s.direccion}, Perú`);
+  return `<strong>${esc(d.nombre)}</strong> · ${esc(d.descuento_raw)}<br>
+    ${esc(d.detalle)}<br>
+    <span class="gris">${esc(d.membresia)}${d.horario ? ' · ' + esc(d.horario) : ''}${d.tope_soles ? ' · tope S/' + esc(d.tope_soles) : ''}<br>
+    ${esc(p.s.direccion)}${p.s.precision === 'aproximada' ? ' (punto aproximado)' : ''}${p.s.ia ? ' (dirección hallada con IA)' : ''}</span><br>
+    <a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Google Maps</a> ·
+    <a href="https://waze.com/ul?q=${destino}&navigate=yes" target="_blank" rel="noopener">Waze</a> ·
+    <a href="${esc(d.url)}" target="_blank" rel="noopener">Condiciones</a>`;
+}
+
+function pintar(encuadrar) {
+  const dia = $('dia').value, mom = $('momento').value, memb = $('membresia').value;
+  const cat = $('categoria').value, min = +$('minimo').value;
+  const ok = datos.filter(d =>
+    (!d.vigencia_fin || d.vigencia_fin >= hoy) &&
+    (!dia || d.dias[dia]) &&
+    (!mom || !d.momento || d.momento === 'todo_dia' || d.momento === mom) &&
+    (!memb || d.membresia === memb) &&
+    (!cat || d.categoria === cat) &&
+    (!min || d.descuento_pct >= min));
+
+  sinUbicar = ok.filter(d => !d.sedes.some(s => s.lat)).length;
+  let puntos = ok.flatMap(d => d.sedes.filter(s => s.lat).map(s => ({ d, s, dist: yo ? km(yo, s) : null })));
+  puntos.sort((a, b) => yo ? a.dist - b.dist : (b.d.descuento_pct || 0) - (a.d.descuento_pct || 0));
+
+  capa.clearLayers();
+  const enPunto = Object.groupBy(puntos, p => `${p.s.lat},${p.s.lng}`);
+  puntos.forEach(p => {
+    p.marca = L.circleMarker([p.s.lat, p.s.lng], {
+      radius: 7, weight: 2, color: p.d.membresia === 'Diners Club' ? '#1f5fa8' : '#c0392b',
+      fillOpacity: p.s.precision === 'exacta' ? .8 : .15,
+    }).bindPopup(() => [p, ...enPunto[`${p.s.lat},${p.s.lng}`].filter(o => o !== p)].map(ficha).join('<hr>'), { maxHeight: 260 }).addTo(capa);
+  });
+
+  const cercanos = puntos.slice(0, 60);
+  $('lista').innerHTML = cercanos.map((p, i) => `<div class="item" data-i="${i}">
+      <span class="pct">${esc(p.d.descuento_raw)}</span><strong>${esc(p.d.nombre)}</strong>
+      <div class="gris">${p.dist != null ? (p.s.precision === 'aproximada' ? '≈ ' : '') + p.dist.toFixed(1) + ' km · ' : ''}${esc(p.d.membresia)}<br>${esc(p.s.direccion)}</div></div>`).join('');
+  [...$('lista').children].forEach(el => el.onclick = () => {
+    const p = cercanos[el.dataset.i];
+    mapa.setView([p.s.lat, p.s.lng], 17);
+    p.marca.openPopup();
+  });
+
+  $('estado').textContent = `${puntos.length} locales en el mapa (${yo ? 'del más cercano al más lejano' : 'pulsa "Cerca de mí" o haz clic en el mapa para fijar tu posición'}). ${sinUbicar} beneficios sin ubicación: ver tabla.`;
+  if (encuadrar && yo && cercanos.length) {
+    mapa.fitBounds(L.latLngBounds([[yo.lat, yo.lng], ...cercanos.slice(0, 8).map(p => [p.s.lat, p.s.lng])]), { padding: [30, 30], maxZoom: 16 });
+  }
+}
+
+function fijar(lat, lng) {
+  yo = { lat, lng };
+  marcaYo?.remove();
+  marcaYo = L.circleMarker([lat, lng], { radius: 10, color: '#fff', weight: 3, fillColor: '#111', fillOpacity: 1 }).bindTooltip('Tú').addTo(mapa);
+  pintar(true);
+}
+
+$('gps').onclick = () => {
+  $('estado').textContent = 'Buscando tu ubicación…';
+  navigator.geolocation.getCurrentPosition(
+    p => fijar(p.coords.latitude, p.coords.longitude),
+    () => $('estado').textContent = 'No pude obtener tu ubicación. Haz clic en el mapa para fijarla a mano.',
+    { enableHighAccuracy: true, timeout: 10000 });
+};
+mapa.on('click', e => fijar(e.latlng.lat, e.latlng.lng));
+['dia', 'momento', 'membresia', 'categoria', 'minimo'].forEach(id => $(id).onchange = () => pintar(false));
+
+$('dia').value = DIA_HOY;
+fetch('data/visor.json').then(r => r.json()).then(j => { datos = j.establecimientos; pintar(false); });
+</script>
+</body>
+</html>

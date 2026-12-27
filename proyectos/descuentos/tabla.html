@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descuentos en Lima</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #222; padding-bottom: 2rem; }
+  header { background: #c0392b; color: white; padding: 1.2rem 1.5rem; }
+  header h1 { font-size: 1.3rem; font-weight: 700; }
+  header p { font-size: 0.85rem; opacity: 0.85; margin-top: 0.2rem; }
+
+  .controls { display: flex; gap: 0.75rem; padding: 1rem 1.5rem; background: white; border-bottom: 1px solid #ddd; flex-wrap: wrap; align-items: center; }
+  .controls input, .controls select {
+    padding: 0.5rem 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.9rem; background: white;
+  }
+  .controls input { flex: 1; min-width: 180px; }
+  .controls label { font-size: 0.78rem; color: #777; display: block; margin-bottom: 0.2rem; }
+  .campo { display: flex; flex-direction: column; }
+  .controls .count { margin-left: auto; font-size: 0.85rem; color: #666; white-space: nowrap; align-self: flex-end; padding-bottom: 0.4rem; }
+
+  .table-wrap { overflow-x: auto; padding: 1rem 1.5rem; }
+  table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  th { background: #2c3e50; color: white; text-align: left; padding: 0.7rem 1rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+  td { padding: 0.65rem 1rem; font-size: 0.88rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fef9f9; }
+
+  .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 12px; font-weight: 700; font-size: 0.8rem; color: white; white-space: nowrap; }
+  .d60 { background: #8e44ad; }
+  .d50 { background: #c0392b; }
+  .d40 { background: #e74c3c; }
+  .d35 { background: #e67e22; }
+  .d30 { background: #f39c12; color: #333; }
+  .d25 { background: #27ae60; }
+  .d20 { background: #2980b9; }
+  .dOtro { background: #7f8c8d; }
+
+  .cat { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; background: #ecf0f1; color: #555; text-transform: capitalize; }
+  .tope { font-size: 0.78rem; color: #888; margin-left: 0.35rem; white-space: nowrap; }
+  .feriado-tag { font-size: 0.72rem; background: #fdebd0; color: #9c640c; padding: 0.1rem 0.4rem; border-radius: 4px; margin-left: 0.3rem; white-space: nowrap; }
+  a.link-btn {
+    display: inline-block; padding: 0.35rem 0.7rem; background: #2c3e50; color: white;
+    text-decoration: none; border-radius: 6px; font-size: 0.8rem; white-space: nowrap;
+  }
+  a.link-btn:hover { background: #c0392b; }
+  .sin-link { color: #bbb; font-size: 0.8rem; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<p style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1">Proyecto personal, sin relación con Club El Comercio ni Diners. Datos al 2026-12-26; confirma antes de ir. <a href="/proyectos/">Más proyectos</a></p>
+<header>
+  <h1>Descuentos</h1>
+  <p id="subtitulo">Cargando…</p>
+  <p><a href="./" style="color:white">Ver mapa: qué tengo cerca →</a></p>
+</header>
+
+<div class="controls">
+  <div class="campo">
+    <label for="filtroDia">Día</label>
+    <select id="filtroDia" onchange="filtrar()">
+      <option value="">Todos los días</option>
+      <option value="lunes">Lunes</option>
+      <option value="martes">Martes</option>
+      <option value="miercoles">Miércoles</option>
+      <option value="jueves">Jueves</option>
+      <option value="viernes">Viernes</option>
+      <option value="sabado">Sábado</option>
+      <option value="domingo">Domingo</option>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="filtroMembresia">Membresía</label>
+    <select id="filtroMembresia" onchange="filtrar()">
+      <option value="">Todas</option>
+      <option>Club El Comercio</option>
+      <option>Diners Club</option>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="filtroCategoria">Categoría</label>
+    <select id="filtroCategoria" onchange="filtrar()">
+      <option value="">Todas</option>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="filtroDistrito">Distrito</label>
+    <select id="filtroDistrito" onchange="filtrar()">
+      <option value="">Todos</option>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="orden">Ordenar por</label>
+    <select id="orden" onchange="filtrar()">
+      <option value="pct_desc">Mayor % descuento</option>
+      <option value="pct_asc">Menor % descuento</option>
+      <option value="nombre">Nombre A-Z</option>
+    </select>
+  </div>
+
+  <div class="campo" style="flex:1; min-width:180px;">
+    <label for="search">Buscar</label>
+    <input type="text" id="search" placeholder="Nombre o detalle..." oninput="filtrar()">
+  </div>
+
+  <span class="count" id="count"></span>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Establecimiento</th>
+        <th>Membresía</th>
+        <th>Categoría</th>
+        <th>Distrito</th>
+        <th>Descuento</th>
+        <th>Detalle</th>
+        <th>Ver</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<script>
+const DIA_HOY = ["domingo","lunes","martes","miercoles","jueves","viernes","sabado"][new Date().getDay()];
+
+fetch('data/visor.json')
+  .then(r => r.json())
+  .then(data => {
+    window.datos = data.establecimientos;
+    document.getElementById('subtitulo').textContent =
+      `Actualizado ${data.generado}`;
+
+    // dia por defecto = hoy
+    document.getElementById('filtroDia').value = DIA_HOY;
+
+    // categorias disponibles, dinamico
+    const cats = [...new Set(window.datos.map(d => d.categoria))].sort();
+    const sel = document.getElementById('filtroCategoria');
+    cats.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c.charAt(0).toUpperCase() + c.slice(1);
+      sel.appendChild(opt);
+    });
+
+    // distritos disponibles, dinamico — un establecimiento puede tener
+    // varios (varias sedes en distritos distintos), se listan todos
+    const distritos = [...new Set(window.datos.flatMap(d => d.distritos || []))].sort();
+    const selDist = document.getElementById('filtroDistrito');
+    distritos.forEach(dt => {
+      const opt = document.createElement('option');
+      opt.value = dt;
+      opt.textContent = dt;
+      selDist.appendChild(opt);
+    });
+
+    filtrar();
+  });
+
+function badgeClass(pct) {
+  if (pct == null) return 'dOtro';
+  if (pct >= 60) return 'd60';
+  if (pct >= 50) return 'd50';
+  if (pct >= 40) return 'd40';
+  if (pct >= 35) return 'd35';
+  if (pct >= 30) return 'd30';
+  if (pct >= 25) return 'd25';
+  if (pct >= 20) return 'd20';
+  return 'dOtro';
+}
+
+function filtrar() {
+  if (!window.datos) return;
+  const q        = document.getElementById('search').value.toLowerCase();
+  const dia      = document.getElementById('filtroDia').value;
+  const cat      = document.getElementById('filtroCategoria').value;
+  const distrito = document.getElementById('filtroDistrito').value;
+  const orden    = document.getElementById('orden').value;
+  const memb     = document.getElementById('filtroMembresia').value;
+
+  const hoy = new Date().toLocaleDateString('sv');
+  let filas = window.datos.filter(r => {
+    if (r.vigencia_fin && r.vigencia_fin < hoy) return false;
+    const matchQ    = !q || r.nombre.toLowerCase().includes(q) || (r.detalle || '').toLowerCase().includes(q);
+    const matchDia   = !dia || r.dias[dia];
+    const matchCat   = !cat || r.categoria === cat;
+    const matchDist  = !distrito || (r.distritos || []).includes(distrito);
+    return matchQ && matchDia && matchCat && matchDist && (!memb || r.membresia === memb);
+  });
+
+  filas = filas.slice().sort((a, b) => {
+    if (orden === 'nombre') return a.nombre.localeCompare(b.nombre);
+    const pa = a.descuento_pct, pb = b.descuento_pct;
+    if (pa == null && pb == null) return a.nombre.localeCompare(b.nombre);
+    if (pa == null) return 1;
+    if (pb == null) return -1;
+    return orden === 'pct_asc' ? pa - pb : pb - pa;
+  });
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = filas.map(r => {
+    const tope = r.tope_soles ? `<span class="tope">tope S/${r.tope_soles}</span>` : '';
+    const feriado = r.excluye_feriados ? `<span class="feriado-tag">no feriados</span>` : '';
+    const link = r.url
+      ? `<a class="link-btn" href="${r.url}" target="_blank" rel="noopener">Ver beneficio →</a>`
+      : `<span class="sin-link">—</span>`;
+    const distritos = (r.distritos && r.distritos.length) ? r.distritos.join(', ') : '<span class="sin-link">—</span>';
+    return `<tr>
+      <td><strong>${r.nombre}</strong></td>
+      <td>${r.membresia}</td>
+      <td><span class="cat">${r.categoria}</span></td>
+      <td>${distritos}</td>
+      <td><span class="badge ${badgeClass(r.descuento_pct)}">${r.descuento_raw}</span>${tope}</td>
+      <td>${r.detalle || ''}${feriado}</td>
+      <td>${link}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('count').textContent = `${filas.length} resultados`;
+}
+</script>
+</body>
+</html>
