@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --tinta: #171a21; --gris: #565d6b; --linea: #e4e6ea; --club: #a12a1f; --diners: #1c4f91; --qore: #b85c00; }
+  :root { --tinta: #171a21; --gris: #565d6b; --linea: #e4e6ea; --club: #a12a1f; --diners: #1c4f91; --qore: #b85c00; --bbva: #00727a; }
   body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f5f6f8; color: var(--tinta); padding-bottom: 2rem; }
   header { background: #fff; padding: 16px 24px 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   header h1 { font-size: 20px; }
@@ -76,6 +76,7 @@
       <option>Club El Comercio</option>
       <option>Diners Club</option>
       <option>Qore BCP</option>
+      <option>BBVA</option>
     </select>
   </div>
 
@@ -174,7 +175,7 @@ fetch('data/visor.json')
     filtrar();
   });
 
-const COLOR = { 'Club El Comercio': 'var(--club)', 'Diners Club': 'var(--diners)', 'Qore BCP': 'var(--qore)' };
+const COLOR = { 'Club El Comercio': 'var(--club)', 'Diners Club': 'var(--diners)', 'Qore BCP': 'var(--qore)', 'BBVA': 'var(--bbva)' };
 const llano = s => s.normalize('NFD').replace(/[^a-zA-Z0-9 ]/g, '').toLowerCase().trim();
 // favoritos y usados se marcan en el mapa y se guardan en este navegador
 const favs = new Set(JSON.parse(localStorage.getItem('favoritos') || '[]'));

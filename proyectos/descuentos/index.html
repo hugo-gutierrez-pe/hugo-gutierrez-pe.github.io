@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --tinta: #171a21; --gris: #565d6b; --linea: #e4e6ea; --club: #a12a1f; --diners: #1c4f91; --qore: #b85c00; }
+  :root { --tinta: #171a21; --gris: #565d6b; --linea: #e4e6ea; --club: #a12a1f; --diners: #1c4f91; --qore: #b85c00; --bbva: #00727a; }
   body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--tinta); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   #app { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--linea); }
@@ -110,7 +110,7 @@
     <option value="">A cualquier hora</option>
     <option value="desayuno">Desayuno</option><option value="almuerzo">Almuerzo</option><option value="tarde">Tarde</option><option value="cena">Cena</option>
   </select>
-  <select id="membresia" aria-label="Membresía"><option value="">Todas las membresías</option><option>Club El Comercio</option><option>Diners Club</option><option>Qore BCP</option></select>
+  <select id="membresia" aria-label="Membresía"><option value="">Todas las membresías</option><option>Club El Comercio</option><option>Diners Club</option><option>Qore BCP</option><option>BBVA</option></select>
   <select id="nivel" aria-label="Nivel Qore"><option value="">Cualquier nivel Qore</option><option value="1">Qore nivel 1</option><option value="2">Qore nivel 2</option><option value="3">Qore nivel 3</option><option value="4">Qore nivel 4</option><option value="5">Qore nivel 5</option></select>
   <select id="categoria" aria-label="Categoría"><option value="">Todo</option><option value="gastronomia">Gastronomía</option><option value="entretenimiento">Entretenimiento</option></select>
   <select id="usados" aria-label="Beneficios ya usados"><option value="">Ocultar los que ya usé</option><option value="1">Mostrar también los usados</option></select>
@@ -126,7 +126,7 @@
   </section>
   <div id="zona">
     <div id="mapa"></div>
-    <div id="leyenda"><span style="--c:var(--club)">Club</span><span style="--c:var(--diners)">Diners</span><span style="--c:var(--qore)">Qore</span><span class="aprox">aprox.</span></div>
+    <div id="leyenda"><span style="--c:var(--club)">Club</span><span style="--c:var(--diners)">Diners</span><span style="--c:var(--qore)">Qore</span><span style="--c:var(--bbva)">BBVA</span><span class="aprox">aprox.</span></div>
     <button type="button" id="verFav" aria-pressed="false" aria-label="Ver solo favoritos">★</button>
     <button type="button" id="verMapa" aria-label="Ampliar el mapa">⛶</button>
   </div>
@@ -154,7 +154,7 @@ const dias = d => Object.keys(d.dias).filter(k => d.dias[k]);
 
 const google = s => [s.puntaje && `⭐ ${s.puntaje} (${s.resenas.toLocaleString('es-PE')} reseñas)`, s.precio && `${s.precio} por persona`, s.nota].filter(Boolean).map(esc).join(' · ');
 
-const COLOR = { 'Club El Comercio': 'var(--club)', 'Diners Club': 'var(--diners)', 'Qore BCP': 'var(--qore)' };
+const COLOR = { 'Club El Comercio': 'var(--club)', 'Diners Club': 'var(--diners)', 'Qore BCP': 'var(--qore)', 'BBVA': 'var(--bbva)' };
 const pct = d => d.descuento_pct ? d.descuento_pct + '%' : '★';
 
 const leer = (k, def) => JSON.parse(localStorage.getItem(k) || def);
