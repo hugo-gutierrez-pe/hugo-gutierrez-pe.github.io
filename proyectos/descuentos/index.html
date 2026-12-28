@@ -188,13 +188,16 @@ let enFicha = [];
 function ficha(l) {
   const destino = encodeURIComponent(`${l.nombre}, ${l.s.direccion}, Perú`);
   const fav = favs.has(claveL(l.nombre));
+  const enlace = l.ofertas.find(d => d.carta)?.carta;
+  const carta = enlace || 'https://www.google.com/search?q=' + encodeURIComponent(`carta ${l.nombre} ${l.s.direccion.split(',').pop()} Lima`);
   return `<article><h2>${esc(l.nombre)} <button type="button" class="fav" data-fav="${esc(l.nombre)}" aria-pressed="${fav}" aria-label="Favorito">${fav ? '★' : '☆'}</button></h2>
     <span class="gris">${esc(l.s.direccion)}${l.dist != null ? ' · ' + l.dist.toFixed(1) + ' km' : ''}${l.s.precision === 'aproximada' ? ' (punto aproximado)' : ''}${l.s.precision === 'distrito' ? ' (solo se sabe el distrito)' : ''}${l.s.ia ? ' (dirección hallada con IA)' : ''}</span>
     ${google(l.s) ? `<span class="gris">${google(l.s)}</span>` : ''}
     ${l.ofertas.map(d => oferta(d, enFicha.push(d) - 1)).join('')}
     <div class="acciones"><a href="https://www.google.com/maps/dir/?api=1&destination=${destino}" target="_blank" rel="noopener">Cómo llegar</a>
     <a href="https://waze.com/ul?q=${destino}&navigate=yes" target="_blank" rel="noopener">Waze</a>
-    <a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Maps</a></div></article>`;
+    <a href="https://www.google.com/maps/search/?api=1&query=${destino}" target="_blank" rel="noopener">Maps</a>
+    <a href="${esc(carta)}" target="_blank" rel="noopener">${enlace ? 'Ver carta' : 'Buscar carta'}</a></div></article>`;
 }
 
 const fila = (l, i) => `<button type="button" class="item" data-i="${i}">
