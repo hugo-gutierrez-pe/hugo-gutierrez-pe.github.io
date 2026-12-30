@@ -241,7 +241,7 @@ function abrirCentro(nombre, locales) {
 // primera palabra propia del nombre: "Trattoria La Piccolina" y "La Piccolina" son el mismo local
 const GENERICAS = /^(la|el|los|las|trattoria|restaurante|restaurant|chifa|cevicheria|pizzeria|cafe)$/;
 function marcaNombre(nombre) {
-  const palabras = llano(nombre.replace(/['’]\s*/g, '')).split(' ').filter(Boolean);
+  const palabras = llano(nombre.replace(/['’´`]\s*/g, '')).split(' ').filter(Boolean);
   return palabras.find(p => !GENERICAS.test(p)) || palabras[0];
 }
 
