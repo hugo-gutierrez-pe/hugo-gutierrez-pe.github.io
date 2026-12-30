@@ -85,7 +85,7 @@
 </style>
 </head>
 <body>
-<p class="aviso" style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1;display:flow-root">Proyecto personal, sin relación con Club El Comercio, Diners, BCP ni BBVA. Datos al 2026-12-28; confirma antes de ir. <a href="/proyectos/">Más proyectos</a> <button onclick="this.parentElement.remove();dispatchEvent(new Event(&quot;resize&quot;))" aria-label="Cerrar aviso" style="float:right;border:0;background:none;color:#666;font-size:15px;padding:0 4px;cursor:pointer">✕</button></p>
+<p class="aviso" style="font:11px system-ui,sans-serif;color:#666;padding:.25rem .8rem;background:#fff8e1;display:flow-root">Proyecto personal, sin relación con Club El Comercio, Diners, BCP ni BBVA. Datos al 2026-12-30; confirma antes de ir. <a href="/proyectos/">Más proyectos</a> <button onclick="this.parentElement.remove();dispatchEvent(new Event(&quot;resize&quot;))" aria-label="Cerrar aviso" style="float:right;border:0;background:none;color:#666;font-size:15px;padding:0 4px;cursor:pointer">✕</button></p>
 <div id="app">
 <header>
   <h1>Descuentos cerca</h1>
@@ -238,18 +238,11 @@ function abrirCentro(nombre, locales) {
   $('ficha').querySelectorAll('.item').forEach(el => el.onclick = () => abrirFicha(locales[el.dataset.i], [], () => abrirCentro(nombre, locales)));
 }
 
-// primera palabra propia del nombre: "Trattoria La Piccolina" y "La Piccolina" son el mismo local
-const GENERICAS = /^(la|el|los|las|trattoria|restaurante|restaurant|chifa|cevicheria|pizzeria|cafe)$/;
-function marcaNombre(nombre) {
-  const palabras = llano(nombre.replace(/['’]\s*/g, '')).split(' ').filter(Boolean);
-  return palabras.find(p => !GENERICAS.test(p)) || palabras[0];
-}
-
 // un local por punto y nombre, con todas sus ofertas (la de mayor % primero)
 function agrupar(puntos) {
   const locales = new Map();
   puntos.sort((a, b) => (b.d.descuento_pct || 0) - (a.d.descuento_pct || 0)).forEach(p => {
-    const clave = `${marcaNombre(p.d.nombre)}@${p.s.lat.toFixed(4)},${p.s.lng.toFixed(4)}`;
+    const clave = `${llano(p.d.nombre).split(' ')[0]}@${p.s.lat.toFixed(4)},${p.s.lng.toFixed(4)}`;
     if (!locales.has(clave)) locales.set(clave, { nombre: p.d.nombre, s: p.s, dist: p.dist, ofertas: [] });
     const l = locales.get(clave);
     if (p.s.puntaje) l.s = p.s;
